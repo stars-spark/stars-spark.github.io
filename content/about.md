@@ -7,7 +7,7 @@ showtoc: false
 
 Hi, I'm **stars-spark** ([github.com/stars-spark](https://github.com/stars-spark)).
 
-I work on storage, data movement, and serving systems for LLM inference — especially how KV cache is compressed, stored, transferred, and scheduled across memory and storage tiers.
+I work at the intersection of computer architecture and LLM inference systems, with a focus on memory-storage hierarchies for long-context serving — including KV cache offloading to NVMe/SSD, storage-aware data layout and I/O paths, cross-tier data movement, and request scheduling.
 
 ### Open Source
 

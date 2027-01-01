@@ -26,9 +26,9 @@ buildExpired = false
     weight = 1
     title = "stars-spark"
     [languages.en.params]
-      tagline = "LLM inference systems, KV cache storage, data movement, and GPU kernels."
-      bio = "Working on LLM inference systems — how KV cache is stored, transferred, and scheduled across memory and storage tiers."
-      location = "LLM Systems · Open Source"
+      tagline = "Computer architecture, LLM inference systems, KV cache storage hierarchy, and GPU kernels."
+      bio = "Working at the intersection of computer architecture and LLM inference systems — focusing on KV cache storage hierarchies, SSD/NVMe offloading, cross-tier data movement, and request scheduling."
+      location = "Architecture · LLM Systems"
 
   [languages.zh]
     label = "中文"
@@ -36,9 +36,9 @@ buildExpired = false
     weight = 2
     title = "stars-spark"
     [languages.zh.params]
-      tagline = "大模型推理系统、KV Cache 存储搬运与 GPU 底层调试笔记。"
-      bio = "研究 LLM 推理中的 KV cache 存储、跨层搬运与请求调度，也给开源推理与传输系统修 Bug。"
-      location = "LLM Systems · Open Source"
+      tagline = "计算机体系结构、大模型推理系统、KV Cache 分层存储与 GPU 底层调试笔记。"
+      bio = "聚焦计算机体系结构与大模型推理系统的交叉方向，关注 KV cache 分层存储、NVMe/SSD 卸载、跨层数据搬运、I/O 路径优化与请求调度，也参与开源推理和传输系统的缺陷修复。"
+      location = "Architecture · LLM Systems"
 
 [params]
   author = "stars-spark"

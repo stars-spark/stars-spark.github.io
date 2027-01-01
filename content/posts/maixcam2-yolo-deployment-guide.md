@@ -1,6 +1,6 @@
 ---
 title: "Deploying Custom YOLO11 Models on MaixCAM2 for Robotics & Electronics Contests"
-date: 2027-01-01T14:56:00+08:00
+date: 2026-08-29T13:55:00+08:00
 draft: false
 tags: ["maixcam2", "yolo", "edge-ai", "nuedc"]
 cover: "/images/maixcam2/maixcam2-runtime-ui.jpg"

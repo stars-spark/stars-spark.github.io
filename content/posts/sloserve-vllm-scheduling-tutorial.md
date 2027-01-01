@@ -1,6 +1,6 @@
 ---
 title: "Building an External Admission and Scheduling Layer in Front of vLLM"
-date: 2027-01-01T13:18:00+08:00
+date: 2026-12-20T20:00:00+08:00
 draft: false
 tags: ["llm-serving", "vllm", "scheduling", "systems"]
 cover: "/images/sloserve/clipping-tradeoff.png"

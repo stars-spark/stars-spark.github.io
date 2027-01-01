@@ -1,6 +1,6 @@
 ---
 title: "From a 6-Stage Coilgun to a Jetson Nano Gateway: Three Hardware Builds from High School"
-date: 2027-01-01T17:10:00+08:00
+date: 2022-07-21T22:00:00+08:00
 draft: false
 tags: ["hardware", "coilgun", "esp32", "jetson-nano", "maker"]
 cover: "/images/early-hardware/reuleaux-balanced-night.jpg"

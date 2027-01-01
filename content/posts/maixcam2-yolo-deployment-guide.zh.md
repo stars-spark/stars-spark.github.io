@@ -1,6 +1,6 @@
 ---
 title: "电赛视觉常用指南，在 MaixCAM2 上部署自定义 YOLO11 模型"
-date: 2027-01-01T14:56:00+08:00
+date: 2026-08-29T13:55:00+08:00
 draft: false
 tags: ["maixcam2", "yolo", "edge-ai", "nuedc"]
 cover: "/images/maixcam2/maixcam2-runtime-ui.jpg"

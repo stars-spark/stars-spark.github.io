@@ -1,6 +1,6 @@
 ---
 title: "修复 Mooncake 存储基准测试的多线程吞吐统计错误"
-date: 2027-01-01T15:32:00+08:00
+date: 2026-12-11T16:05:00+08:00
 draft: false
 tags: ["mooncake", "open-source", "storage", "benchmark", "cpp"]
 summary: "记录 kvcache-ai/Mooncake#6119 的排查与修复过程，包括多线程吞吐分母错误、计时窗口内的校验干扰、latch 隔离方案以及与 fio 的对照实测。"

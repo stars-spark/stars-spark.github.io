@@ -1,6 +1,6 @@
 ---
 title: "在 vLLM 前手写外部准入与调度，从队列重排到长度截断"
-date: 2027-01-01T13:18:00+08:00
+date: 2026-12-20T20:00:00+08:00
 draft: false
 tags: ["llm-serving", "vllm", "scheduling", "systems"]
 cover: "/images/sloserve/clipping-tradeoff.png"

@@ -1,6 +1,6 @@
 ---
 title: "从多级电磁炮到 Jetson Nano，中学时期的三次硬件折腾记录"
-date: 2027-01-01T17:10:00+08:00
+date: 2022-07-21T22:00:00+08:00
 draft: false
 tags: ["hardware", "coilgun", "esp32", "jetson-nano", "maker"]
 cover: "/images/early-hardware/reuleaux-balanced-night.jpg"

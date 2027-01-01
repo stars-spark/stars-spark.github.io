@@ -7,7 +7,13 @@ cover: "/images/early-hardware/reuleaux-balanced-night.jpg"
 summary: "Build log from July 2022 replicating an open-source Reuleaux triangle reaction-wheel self-balancing robot: LCSC BOM sourcing, hotplate SMD reflow, brushless flywheel assembly, and cascaded PID tuning over Wi-Fi telemetry."
 ---
 
-During the summer after tenth grade in 2022, I came across an open-source Reuleaux triangle self-balancing robot powered by a single reaction wheel. Holding a triangle upright on one vertex purely through angular momentum transfer looked fascinating, so I ordered the full BOM from LCSC and built one from scratch.
+During the summer after tenth grade in 2022, I came across the open-source Reuleaux triangle self-balancing robot by 45coll on Bilibili. Holding a triangle upright on one vertex purely through angular momentum transfer looked fascinating, so I ordered the full BOM from LCSC and built one from scratch.
+
+This build followed the open-source hardware and firmware ecosystem active in 2022:
+
+- Schematics and PCB layout: [45coll on OSHWHub](https://oshwhub.com/45coll) (Self-Balancing Reuleaux Triangle project).
+- ESP32 firmware and Wi-Fi tuning host: [coll45/foc](https://gitee.com/coll45/foc).
+- Brushless motor FOC library: [simplefoc/Arduino-FOC](https://github.com/simplefoc/Arduino-FOC).
 
 ## Sourcing Parts and Desk-Side SMD Reflow
 
@@ -27,11 +33,11 @@ Brass standoffs joined the two PCBs around a brushless motor and metal flywheel.
 
 ![Side view of the brushless reaction wheel and brass-standoff dual-PCB assembly](/images/early-hardware/reuleaux-side-motor.jpg)
 
-## Wi-Fi Telemetry PID Tuning and First Balance
+## Wi-Fi Telemetry Tuning and First Balance
 
-Getting the hardware to boot was only half the work. After flashing the firmware, I connected to the Wi-Fi telemetry interface and spent several evenings watching live tilt-angle, angular-velocity, and wheel-speed plots while tuning the cascaded PID loops. Too much proportional gain triggered high-frequency jitter; too little velocity damping let the robot drift and tip over.
+Getting the hardware to boot was only half the work. After flashing the SimpleFOC-based firmware, I connected to the Wi-Fi telemetry interface and spent several evenings watching live tilt-angle, angular-velocity, and wheel-speed plots while tuning the LQR state-feedback gains, velocity-loop PI parameters, and swing-up voltage. Too much angle gain triggered high-frequency jitter; too little velocity damping let the robot drift and tip over.
 
-![Tuning cascaded PID gains with live Wi-Fi telemetry waveforms](/images/early-hardware/reuleaux-pid-tuning.jpg)
+![Tuning LQR and velocity-loop gains with live Wi-Fi telemetry waveforms](/images/early-hardware/reuleaux-pid-tuning.jpg)
 
 Once the gains converged, setting the robot gently onto a single vertex let the reaction wheel spin up and hold it upright on its own. Turning off the desk lamp and watching the onboard RGB ring glow while the triangle balanced cleanly made every late night worthwhile.
 

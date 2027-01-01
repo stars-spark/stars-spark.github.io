@@ -13,7 +13,13 @@ Between my first and second years of high school in 2022, I picked up an NVIDIA 
 
 ## Deploying the Mirai Gateway on Ubuntu
 
-I flashed Ubuntu onto the board and deployed a QQ chatbot gateway using Mirai Console Loader (`mcl`). At the bottom sat `mirai-core` maintaining the protocol session, paired with `mirai-api-http` exposing HTTP and WebSocket endpoints, and a stack of plugins (`chat-command`, `meme-helper`, conversational bots, and group utilities) on top.
+I flashed Ubuntu onto the board and deployed a QQ chatbot gateway built around the Mirai open-source stack active in July 2022, matching the exact versions captured in the terminal logs:
+
+- Core protocol and console: [mamoe/mirai](https://github.com/mamoe/mirai) (`v2.12.0`).
+- Launcher and dependency manager: [iTXTech/mirai-console-loader](https://github.com/iTXTech/mirai-console-loader) (`mcl v2.1.0`).
+- HTTP and WebSocket API bridge: [project-mirai/mirai-api-http](https://github.com/project-mirai/mirai-api-http) (`v2.5.2`).
+
+On top of that gateway sat plugins such as `chat-command`, `meme-helper`, conversational bots, and group utilities.
 
 This was my first hands-on introduction to real Linux operations—fixing corrupted artifact checksums, untangling plugin version mismatches, and reading Java stack traces in a terminal. That loop of reading raw logs, patching configs, and restarting services stuck with me ever since.
 

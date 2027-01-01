@@ -1,0 +1,91 @@
+{{ define "main" }}
+<section class="masthead">
+  <div>
+    <h1 class="masthead-title">{{ site.Title }}</h1>
+    <p class="masthead-lead">{{ site.Params.bio }}</p>
+    <div class="masthead-meta">
+      <a class="text-link" href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub</a>
+      <a class="text-link" href="{{ "posts/" | relLangURL }}">{{ i18n "all_writing" }}</a>
+      <a class="text-link" href="{{ "about/" | relLangURL }}">{{ i18n "nav_about" }}</a>
+      <a class="text-link" href="{{ "index.xml" | relLangURL }}">RSS</a>
+    </div>
+    <div class="oss-strip">
+      <span class="oss-label">{{ i18n "oss_label" }}</span>
+      <a href="https://github.com/kvcache-ai/Mooncake" target="_blank" rel="noopener">Mooncake</a>
+      <a href="https://github.com/taco-project/FlexKV" target="_blank" rel="noopener">FlexKV</a>
+      <a href="https://github.com/ai-dynamo/nixl" target="_blank" rel="noopener">NIXL</a>
+      <a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">SGLang</a>
+      <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">llama.cpp</a>
+    </div>
+  </div>
+  <div class="masthead-portrait">
+    <div class="portrait-frame">
+      {{ with resources.Get "img/avatar.jpg" }}
+        <img src="{{ .RelPermalink }}" alt="{{ site.Title }}" width="400" height="400" />
+      {{ end }}
+    </div>
+    <div class="portrait-caption">{{ site.Params.location }}</div>
+  </div>
+</section>
+
+{{ $posts := where site.RegularPages "Section" "posts" }}
+<section class="section-block">
+  <div class="section-head">
+    <h2 class="section-title">{{ i18n "nav_writing" }}</h2>
+    <a class="section-all" href="{{ "posts/" | relLangURL }}">{{ i18n "archive" }} ({{ len $posts }}) →</a>
+  </div>
+
+  {{ $featured := false }}
+  {{ range first 1 $posts }}
+    {{ if .Params.cover }}
+      {{ $featured = true }}
+      <a class="featured-post" href="{{ .RelPermalink }}">
+        <div>
+          <div class="featured-meta">
+            <span class="featured-dot" aria-hidden="true"></span>
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+            <span>·</span>
+            <span>{{ i18n "min_read" .ReadingTime }}</span>
+          </div>
+          <h3 class="featured-title">{{ .Title }}</h3>
+          {{ with .Summary }}
+            <p class="featured-summary">{{ . | plainify | truncate 140 }}</p>
+          {{ end }}
+          {{ with .Params.tags }}
+            <div class="tag-list">
+              {{ range . }}<span class="tag-chip">{{ . }}</span>{{ end }}
+            </div>
+          {{ end }}
+        </div>
+        <div class="featured-thumb">
+          <img src="{{ .Params.cover }}" alt="{{ .Title }}" loading="eager" />
+        </div>
+      </a>
+    {{ end }}
+  {{ end }}
+
+  <ul class="post-list">
+    {{ $rest := $posts }}
+    {{ if $featured }}{{ $rest = after 1 $posts }}{{ end }}
+    {{ range first 8 $rest }}
+      <li class="post-row">
+        <a class="post-row-link" href="{{ .RelPermalink }}">
+          <time class="post-row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+          <div>
+            <h3 class="post-row-title">{{ .Title }}</h3>
+            {{ with .Summary }}
+              <p class="post-row-summary">{{ . | plainify | truncate 130 }}</p>
+            {{ end }}
+            {{ with .Params.tags }}
+              <div class="tag-list">
+                {{ range . }}<span class="tag-chip">{{ . }}</span>{{ end }}
+              </div>
+            {{ end }}
+          </div>
+          <span class="post-row-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}

@@ -6,27 +6,25 @@ tags: ["notes"]
 summary: "Start of a technical notebook on LLM inference systems, KV cache storage, and low-level debugging."
 ---
 
-把这个小站搭起来，用来记录平时读论文、改代码和排错时沉淀下来的笔记。
+This notebook collects working notes from reading systems papers, modifying inference engines, and tracking down low-level bugs.
 
-后面主要会写这几类内容：
+Most posts will fall into three areas:
 
-- **LLM 推理系统**：KV cache 存储、分层卸载、数据搬运与调度。
-- **底层排查记录**：CUDA kernel、PTX/SASS、I/O 栈和并发问题的定位过程。
-- **论文与实验笔记**：体系结构与系统方向论文的拆解、复现和思考。
+- **LLM inference systems**: KV cache storage, tiered offloading, data movement, and request scheduling.
+- **Low-level debugging**: CUDA kernels, PTX/SASS inspection, storage I/O paths, and concurrency issues.
+- **Papers and experiments**: reproductions, measurements, and ablations in computer architecture and systems.
 
-### 排版测试
+### Formatting check
 
-代码块和数学公式都已经开箱即用。
+Code blocks and LaTeX math are wired up out of the box.
 
 ```cpp
-// Example: converting a generic pointer to a 32-bit shared-memory offset
+// Convert a generic pointer to a 32-bit shared-memory offset
 uint32_t smem_addr = static_cast<uint32_t>(__cvta_generic_to_shared(ptr));
 ```
 
-行内公式如 $O(N \cdot d)$，以及独立公式块：
+Inline math like $O(N \cdot d)$, and display equations:
 
 $$
 \text{KV Footprint} = 2 \cdot L \cdot H_{\text{kv}} \cdot D \cdot S \cdot b
 $$
-
-这篇可以随时在 iPad 上直接删掉，或者改成你的第一篇正式技术文章。

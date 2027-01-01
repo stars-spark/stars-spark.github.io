@@ -1,0 +1,162 @@
+(function () {
+  // 1. Theme toggle
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
+  const setTheme = (mode) => {
+    root.setAttribute('data-theme', mode);
+    try { localStorage.setItem('theme', mode); } catch (_) {}
+  };
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      setTheme(next);
+    });
+  }
+
+  // 2. Reading progress hairline
+  const progress = document.getElementById('reading-progress');
+  if (progress) {
+    let ticking = false;
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progress.style.transform = 'scaleX(' + ratio + ')';
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    update();
+  }
+
+  // 3. Code block copy buttons
+  document.querySelectorAll('.prose pre').forEach((pre) => {
+    const parent = pre.parentElement;
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    parent.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      const text = pre.innerText || pre.textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied';
+        btn.classList.add('is-copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('is-copied');
+        }, 1800);
+      } catch (_) {}
+    });
+    wrap.appendChild(btn);
+  });
+
+  // 4. Native <dialog> Image Lightbox
+  const lightbox = document.getElementById('lightbox-dialog');
+  const lightboxImg = document.getElementById('lightbox-img');
+  if (lightbox && lightboxImg) {
+    document.querySelectorAll('.prose figure img').forEach((img) => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.currentSrc || img.src;
+        lightboxImg.alt = img.alt || '';
+        lightbox.showModal();
+      });
+    });
+    lightbox.addEventListener('click', () => lightbox.close());
+  }
+
+  // 5. Active TOC highlight
+  const tocLinks = Array.from(document.querySelectorAll('.toc-aside nav a'));
+  if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+    const map = new Map();
+    tocLinks.forEach((a) => {
+      const id = decodeURIComponent(a.getAttribute('href') || '').replace(/^#/, '');
+      const el = document.getElementById(id);
+      if (el) map.set(el, a);
+    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach((l) => l.classList.remove('is-active'));
+          const link = map.get(entry.target);
+          if (link) link.classList.add('is-active');
+        }
+      });
+    }, { rootMargin: '-80px 0px -70% 0px' });
+    map.forEach((_, el) => observer.observe(el));
+  }
+
+  // 6. Native <dialog> Instant Search
+  const searchDialog = document.getElementById('search-dialog');
+  const searchOpen = document.getElementById('search-open');
+  const searchInput = document.getElementById('search-input');
+  const searchResults = document.getElementById('search-results');
+  let indexData = null;
+
+  const loadIndex = async () => {
+    if (indexData) return indexData;
+    try {
+      const res = await fetch(window.__BLOG_SEARCH_URL__ || '/index.json');
+      indexData = await res.json();
+    } catch (_) {
+      indexData = [];
+    }
+    return indexData;
+  };
+
+  const renderResults = (query) => {
+    if (!searchResults || !indexData) return;
+    const q = query.trim().toLowerCase();
+    const matches = q
+      ? indexData.filter((item) =>
+          (item.title + ' ' + item.summary + ' ' + (item.tags || []).join(' ') + ' ' + item.content)
+            .toLowerCase()
+            .includes(q)
+        ).slice(0, 12)
+      : indexData.slice(0, 8);
+
+    if (matches.length === 0) {
+      searchResults.innerHTML = '<li class="search-empty">' + (window.__BLOG_SEARCH_EMPTY__ || 'No matching posts found') + '</li>';
+      return;
+    }
+    searchResults.innerHTML = matches.map((item) => (
+      '<li><a class="search-result-link" href="' + item.permalink + '">' +
+      '<div class="search-result-title">' + item.title + '</div>' +
+      '<div class="search-result-meta">' + item.date + (item.summary ? ' · ' + item.summary.slice(0, 72) : '') + '</div>' +
+      '</a></li>'
+    )).join('');
+  };
+
+  const openSearch = async () => {
+    if (!searchDialog) return;
+    searchDialog.showModal();
+    await loadIndex();
+    renderResults(searchInput ? searchInput.value : '');
+    if (searchInput) searchInput.focus();
+  };
+
+  if (searchOpen) searchOpen.addEventListener('click', openSearch);
+  if (searchInput) {
+    searchInput.addEventListener('input', () => renderResults(searchInput.value));
+  }
+  if (searchDialog) {
+    searchDialog.addEventListener('click', (e) => {
+      if (e.target === searchDialog) searchDialog.close();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if ((e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      openSearch();
+    }
+  });
+})();

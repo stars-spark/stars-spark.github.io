@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale | default site.Language.Lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ site.Params.tagline }}{{ end }}{{ end }}" />
+  <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ "index.xml" | absLangURL }}" />
+  {{ range .AllTranslations }}
+    <link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}" />
+  {{ end }}
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (_) {}
+    })();
+    window.__BLOG_SEARCH_URL__ = {{ "index.json" | relLangURL }};
+    window.__BLOG_SEARCH_EMPTY__ = {{ i18n "search_empty" }};
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  {{ $css := resources.Get "css/main.css" | resources.Minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '\\[', right: '\\]', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+</head>
+<body>
+  {{ if and .IsPage (eq .Section "posts") }}
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  {{ end }}
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ "/" | relLangURL }}">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>{{ site.Title }}</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link {{ if eq .Section "posts" }}is-active{{ end }}" href="{{ "posts/" | relLangURL }}">{{ i18n "nav_writing" }}</a>
+        <a class="nav-link {{ if eq .Type "tags" }}is-active{{ end }}" href="{{ "tags/" | relLangURL }}">{{ i18n "nav_tags" }}</a>
+        <a class="nav-link {{ if eq .RelPermalink ("about/" | relLangURL) }}is-active{{ end }}" href="{{ "about/" | relLangURL }}">{{ i18n "nav_about" }}</a>
+        <div class="nav-actions">
+          {{- $targetLang := cond (eq site.Language.Lang "en") "zh" "en" -}}
+          {{- $targetLabel := cond (eq site.Language.Lang "en") "中文" "EN" -}}
+          {{- $targetURL := cond (eq $targetLang "zh") "/zh/" "/" -}}
+          {{- range .Translations -}}
+            {{- if eq .Language.Lang $targetLang -}}
+              {{- $targetURL = .RelPermalink -}}
+            {{- end -}}
+          {{- end -}}
+          <a class="icon-btn lang-btn" href="{{ $targetURL }}" aria-label="Switch language">{{ $targetLabel }}</a>
+          <button type="button" class="icon-btn" id="search-open" aria-label="Search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="kbd-hint">/</span>
+          </button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle theme">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© {{ now.Year }} {{ site.Title }}</span>
+      <div class="footer-links">
+        <a href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub</a>
+        <a href="{{ "index.xml" | relLangURL }}">RSS</a>
+        <a href="{{ "about/" | relLangURL }}">{{ i18n "nav_about" }}</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="search-dialog" id="search-dialog" aria-label="Search posts">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="{{ i18n "search_placeholder" }}" autocomplete="off" />
+      <span class="kbd-hint">ESC</span>
+    </div>
+    <ul class="search-results" id="search-results"></ul>
+  </dialog>
+
+  <dialog class="lightbox-dialog" id="lightbox-dialog" aria-label="Image preview">
+    <img id="lightbox-img" src="" alt="" />
+  </dialog>
+
+  {{ $js := resources.Get "js/main.js" | resources.Minify | fingerprint }}
+  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+</body>
+</html>

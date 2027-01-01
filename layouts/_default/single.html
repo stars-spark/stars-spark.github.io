@@ -1,0 +1,60 @@
+{{ define "main" }}
+{{ $hasToc := and (eq .Section "posts") (gt (len .TableOfContents) 80) (ne .Params.showtoc false) }}
+<div class="article-layout {{ if not $hasToc }}no-toc{{ end }}">
+  <article>
+    <header class="article-header">
+      {{ if eq .Section "posts" }}
+        <div class="article-crumb">
+          <a href="{{ "posts/" | relLangURL }}">{{ i18n "nav_writing" }}</a>
+          <span>/</span>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+          <span>·</span>
+          <span>{{ i18n "words_count" .WordCount }}</span>
+          <span>·</span>
+          <span>{{ i18n "min_read" .ReadingTime }}</span>
+        </div>
+      {{ end }}
+      <h1 class="article-title">{{ .Title }}</h1>
+      {{ with .Params.tags }}
+        <div class="tag-list">
+          {{ range . }}
+            <a class="tag-chip" href="{{ printf "tags/%s/" (. | urlize) | relLangURL }}">{{ . }}</a>
+          {{ end }}
+        </div>
+      {{ end }}
+    </header>
+
+    <div class="prose">
+      {{ .Content }}
+    </div>
+
+    {{ if eq .Section "posts" }}
+      <nav class="post-pager" aria-label="Post navigation">
+        <div>
+          {{ with .PrevInSection }}
+            <a class="pager-item prev" href="{{ .RelPermalink }}">
+              <span class="pager-label">{{ i18n "prev_post" }}</span>
+              <span class="pager-title">{{ .Title }}</span>
+            </a>
+          {{ end }}
+        </div>
+        <div>
+          {{ with .NextInSection }}
+            <a class="pager-item next" href="{{ .RelPermalink }}">
+              <span class="pager-label">{{ i18n "next_post" }}</span>
+              <span class="pager-title">{{ .Title }}</span>
+            </a>
+          {{ end }}
+        </div>
+      </nav>
+    {{ end }}
+  </article>
+
+  {{ if $hasToc }}
+    <aside class="toc-aside" aria-label="Table of contents">
+      <div class="toc-heading">{{ i18n "on_this_page" }}</div>
+      {{ .TableOfContents }}
+    </aside>
+  {{ end }}
+</div>
+{{ end }}

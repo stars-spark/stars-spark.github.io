@@ -1,0 +1,24 @@
+{{ define "main" }}
+<header class="page-header">
+  <div class="article-crumb"><a href="{{ "tags/" | relLangURL }}">{{ i18n "nav_tags" }}</a> <span>/</span></div>
+  <h1 class="page-title">{{ .Title }}</h1>
+  <p class="page-desc">{{ i18n "posts_count" (len .Pages) }}</p>
+</header>
+
+<ul class="post-list">
+  {{ range .Pages }}
+    <li class="post-row">
+      <a class="post-row-link" href="{{ .RelPermalink }}">
+        <time class="post-row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+        <div>
+          <h3 class="post-row-title">{{ .Title }}</h3>
+          {{ with .Summary }}
+            <p class="post-row-summary">{{ . | plainify | truncate 130 }}</p>
+          {{ end }}
+        </div>
+        <span class="post-row-arrow" aria-hidden="true">→</span>
+      </a>
+    </li>
+  {{ end }}
+</ul>
+{{ end }}

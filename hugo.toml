@@ -1,0 +1,64 @@
+baseURL = "https://stars-spark.github.io/"
+title = "Jiale Li"
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+timeZone = "Asia/Shanghai"
+hasCJKLanguage = true
+enableRobotsTXT = true
+enableEmoji = true
+buildDrafts = false
+buildFuture = true
+buildExpired = false
+
+[pagination]
+  pagerSize = 20
+
+[taxonomies]
+  tag = "tags"
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[languages]
+  [languages.en]
+    label = "EN"
+    locale = "en-US"
+    weight = 1
+    title = "Jiale Li"
+    [languages.en.params]
+      tagline = "LLM inference systems, KV cache storage, data movement, and GPU kernels."
+      bio = "Undergraduate in IoT Engineering at Hohai University. Working on how KV cache is stored, transferred, and scheduled across memory and storage tiers."
+      location = "Hohai University · Changzhou"
+
+  [languages.zh]
+    label = "中文"
+    locale = "zh-CN"
+    weight = 2
+    title = "Jiale Li"
+    [languages.zh.params]
+      tagline = "大模型推理系统、KV Cache 存储搬运与 GPU 底层调试笔记。"
+      bio = "河海大学物联网工程本科生，研究 LLM 推理中的 KV cache 存储、跨层搬运与请求调度，也给开源推理与传输系统修 Bug。"
+      location = "河海大学 · 常州"
+
+[params]
+  author = "Jiale Li"
+  github = "https://github.com/stars-spark"
+  avatar = "/img/avatar.jpg"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+    [markup.goldmark.extensions]
+      [markup.goldmark.extensions.passthrough]
+        enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+          block = [['\[', '\]'], ['$$', '$$']]
+          inline = [['\(', '\)'], ['$', '$']]
+  [markup.highlight]
+    noClasses = false
+    codeFences = true
+    guessSyntax = true
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3

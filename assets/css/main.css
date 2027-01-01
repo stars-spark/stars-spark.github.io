@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jiale Li — Bespoke OKLCH Design System
+   stars-spark — Bespoke OKLCH Design System
    Anchored to signal crimson seed oklch(0.520 0.200 10.4)
    Light: pure white paper + deep ink | Dark: pure obsidian + crisp ink
    ========================================================================== */
@@ -154,59 +154,144 @@ button {
   color: var(--ink-strong);
 }
 
+.brand-name {
+  transition: color 220ms var(--ease-out);
+}
+
+.brand:hover .brand-name {
+  color: var(--accent);
+}
+
 .brand-mark {
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   overflow: visible;
 }
 
-.brand-mark .mark-frame {
-  fill: none;
-  stroke: var(--ink-strong);
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 520ms var(--ease-out), stroke 240ms var(--ease-out);
+.brand-mark .mark-aperture {
+  transform-box: view-box;
+  transform-origin: 18px 18px;
+  animation: brand-aperture-spin 26s linear infinite;
+  transition: transform 600ms var(--ease-out);
 }
 
-.brand-mark .mark-orbit {
+.brand-mark .mark-arc-outer {
   fill: none;
   stroke: var(--border-strong);
-  stroke-width: 1;
-  stroke-dasharray: 2.5 5.5;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: brand-orbit-spin 18s linear infinite;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-dasharray: 18 11 10 9;
+  transition: stroke 260ms var(--ease-out);
+}
+
+.brand-mark .mark-tick {
+  stroke: var(--subtle);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  transition: stroke 260ms var(--ease-out);
+}
+
+.brand-mark .mark-orbit-group-a {
+  transform-box: view-box;
+  transform-origin: 18px 18px;
+  animation: brand-orbit-cw 14s linear infinite;
+}
+
+.brand-mark .mark-orbit-group-b {
+  transform-box: view-box;
+  transform-origin: 18px 18px;
+  animation: brand-orbit-ccw 20s linear infinite;
+}
+
+.brand-mark .mark-orbit-ring {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 0.95;
+  opacity: 0.78;
+}
+
+.brand-mark .mark-orbit-ring-sub {
+  stroke-dasharray: 2.5 3.5;
+  opacity: 0.55;
+}
+
+.brand-mark .mark-satellite {
+  fill: var(--accent);
+}
+
+.brand-mark .mark-satellite-sub {
+  fill: var(--ink-strong);
+  opacity: 0.75;
+}
+
+.brand-mark .mark-halo {
+  fill: var(--accent);
+  opacity: 0.14;
+  transform-box: view-box;
+  transform-origin: 18px 18px;
+  animation: brand-halo-pulse 3.6s ease-in-out infinite;
 }
 
 .brand-mark .mark-spark {
-  fill: var(--accent);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: brand-spark-breathe 4.4s ease-in-out infinite;
-  transition: transform 520ms var(--ease-out), fill 240ms var(--ease-out);
+  transform-box: view-box;
+  transform-origin: 18px 18px;
+  animation: brand-spark-breathe 3.6s ease-in-out infinite;
+  transition: transform 480ms var(--ease-out), filter 260ms var(--ease-out);
 }
 
-.brand:hover .brand-mark .mark-frame {
-  transform: rotate(90deg) scale(1.04);
+.brand-mark .mark-core-dot {
+  fill: var(--bg);
+}
+
+.brand:hover .brand-mark .mark-arc-outer,
+.brand:hover .brand-mark .mark-tick {
   stroke: var(--accent);
 }
 
 .brand:hover .brand-mark .mark-spark {
   animation: none;
-  transform: rotate(90deg) scale(1.16);
+  transform: rotate(45deg) scale(1.14);
+  filter: drop-shadow(0 0 4px var(--accent));
 }
 
-@keyframes brand-orbit-spin {
+.brand:hover .brand-mark .mark-halo {
+  opacity: 0.28;
+}
+
+@keyframes brand-aperture-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
+@keyframes brand-orbit-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes brand-orbit-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes brand-halo-pulse {
+  0%, 100% { transform: scale(0.88); opacity: 0.12; }
+  50% { transform: scale(1.18); opacity: 0.24; }
+}
+
 @keyframes brand-spark-breathe {
-  0%, 100% { transform: scale(0.94); opacity: 0.92; }
-  50% { transform: scale(1.06); opacity: 1; }
+  0%, 100% { transform: scale(0.94); }
+  50% { transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark .mark-aperture,
+  .brand-mark .mark-orbit-group-a,
+  .brand-mark .mark-orbit-group-b,
+  .brand-mark .mark-halo,
+  .brand-mark .mark-spark {
+    animation: none;
+  }
 }
 
 .site-nav {

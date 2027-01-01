@@ -1,12 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36">
   <style>
-    .ring { stroke: #1a1818; }
+    .ring { stroke: #1a1818; opacity: 0.45; }
+    .orbit { stroke: #1a1818; opacity: 0.35; }
     .spark { fill: #d11f35; }
+    .dot { fill: #ffffff; }
     @media (prefers-color-scheme: dark) {
-      .ring { stroke: #f2f2f2; }
+      .ring { stroke: #f2f2f2; opacity: 0.5; }
+      .orbit { stroke: #f2f2f2; opacity: 0.4; }
       .spark { fill: #f25564; }
+      .dot { fill: #121214; }
     }
   </style>
-  <rect class="ring" x="3.5" y="3.5" width="21" height="21" rx="5.5" fill="none" stroke-width="1.6" stroke-dasharray="10 4 10 4" />
-  <path class="spark" d="M14 6.2 L15.9 12.1 L21.8 14 L15.9 15.9 L14 21.8 L12.1 15.9 L6.2 14 L12.1 12.1 Z" />
+  <circle class="ring" cx="18" cy="18" r="15" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="18 11 10 9" />
+  <ellipse class="orbit" cx="18" cy="18" rx="12.2" ry="5.5" fill="none" stroke-width="1.1" transform="rotate(-32 18 18)" />
+  <circle class="spark" cx="28.3" cy="11.5" r="1.7" />
+  <path class="spark" d="M18 6.4 C18.85 13.8 22.2 17.15 29.6 18 C22.2 18.85 18.85 22.2 18 29.6 C17.15 22.2 13.8 18.85 6.4 18 C13.8 17.15 17.15 13.8 18 6.4 Z" />
+  <circle class="dot" cx="18" cy="18" r="1.5" />
 </svg>

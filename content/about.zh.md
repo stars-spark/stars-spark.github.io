@@ -4,7 +4,7 @@ url: "/zh/about/"
 showtoc: false
 ---
 
-你好，我是李家乐（[stars-spark](https://github.com/stars-spark)），河海大学物联网工程专业本科生（2024 – 2028）。
+你好，我是 [stars-spark](https://github.com/stars-spark)。
 
 我主要做大模型推理系统的存储、数据搬运与请求调度，重点关注 KV cache 在显存、内存与存储层之间的压缩、传输与调度机制。
 

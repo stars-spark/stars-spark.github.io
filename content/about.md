@@ -5,7 +5,7 @@ hidemeta: true
 showtoc: false
 ---
 
-Hi, I'm **Jiale Li** ([stars-spark](https://github.com/stars-spark)), an undergraduate in IoT Engineering at Hohai University (2024 – 2028).
+Hi, I'm **stars-spark** ([github.com/stars-spark](https://github.com/stars-spark)).
 
 I work on storage, data movement, and serving systems for LLM inference — especially how KV cache is compressed, stored, transferred, and scheduled across memory and storage tiers.
 

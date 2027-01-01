@@ -1,5 +1,5 @@
 baseURL = "https://stars-spark.github.io/"
-title = "Jiale Li"
+title = "stars-spark"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
 timeZone = "Asia/Shanghai"
@@ -24,24 +24,24 @@ buildExpired = false
     label = "EN"
     locale = "en-US"
     weight = 1
-    title = "Jiale Li"
+    title = "stars-spark"
     [languages.en.params]
       tagline = "LLM inference systems, KV cache storage, data movement, and GPU kernels."
-      bio = "Undergraduate in IoT Engineering at Hohai University. Working on how KV cache is stored, transferred, and scheduled across memory and storage tiers."
-      location = "Hohai University · Changzhou"
+      bio = "Working on LLM inference systems — how KV cache is stored, transferred, and scheduled across memory and storage tiers."
+      location = "LLM Systems · Open Source"
 
   [languages.zh]
     label = "中文"
     locale = "zh-CN"
     weight = 2
-    title = "Jiale Li"
+    title = "stars-spark"
     [languages.zh.params]
       tagline = "大模型推理系统、KV Cache 存储搬运与 GPU 底层调试笔记。"
-      bio = "河海大学物联网工程本科生，研究 LLM 推理中的 KV cache 存储、跨层搬运与请求调度，也给开源推理与传输系统修 Bug。"
-      location = "河海大学 · 常州"
+      bio = "研究 LLM 推理中的 KV cache 存储、跨层搬运与请求调度，也给开源推理与传输系统修 Bug。"
+      location = "LLM Systems · Open Source"
 
 [params]
-  author = "Jiale Li"
+  author = "stars-spark"
   github = "https://github.com/stars-spark"
   avatar = "/img/avatar.jpg"
 

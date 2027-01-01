@@ -1,40 +1,38 @@
 ---
-title: "Fixing a Storage Benchmark Bug in Mooncake: Why 16 Threads Reported 315 MB/s"
+title: "Fixing Multi-Threaded Throughput Accounting in Mooncake's Storage Benchmark"
 date: 2027-01-01T15:32:00+08:00
 draft: false
 tags: ["mooncake", "open-source", "storage", "benchmark", "cpp"]
-summary: "Walkthrough of my merged PR kvcache-ai/Mooncake#6119: diagnosing why multi-threaded storage throughput shrank with more threads, uncovering three verification bugs along the way, and validating the fix against fio."
+summary: "Notes on kvcache-ai/Mooncake#6119: diagnosing why multi-threaded storage throughput fell with thread count, moving verification out of timed windows with a latch, and validating against fio."
 ---
 
-Benchmarks and test harnesses are often the cleanest entry point when making an early upstream contribution to an inference infrastructure project. This post walks through my merged PR [kvcache-ai/Mooncake#6119](https://github.com/kvcache-ai/Mooncake/pull/6119), which touched a single file: `mooncake-store/benchmarks/storage_backend_bench.cpp`.
+This note documents [kvcache-ai/Mooncake#6119](https://github.com/kvcache-ai/Mooncake/pull/6119), a single-file fix in `mooncake-store/benchmarks/storage_backend_bench.cpp`.
 
-The symptom was hard to miss. Running cold reads on a single Samsung 990 PRO NVMe drive, 16 threads moved 12.5 GiB in 2.9 seconds — roughly **4.4 GB/s**, right in line with `fio`. Yet `storage_backend_bench` printed **315 MB/s**. Worse, scaling from 1 thread to 16 caused the reported number to *drop* from 569 MB/s down to 315 MB/s.
+During cold-read runs on a single Samsung 990 PRO NVMe drive, 16 threads in `concurrent_load` moved 12.5 GiB in 2.9 seconds — roughly 4.4 GB/s, consistent with `fio`. Yet the benchmark reported 315 MB/s. Increasing the thread count from 1 to 16 caused the reported rate to drop from 569 MB/s to 315 MB/s.
 
-## Why adding threads made reported throughput shrink
+## Root cause
 
-Looking at `BenchmarkStats`, the cause was immediate. Throughput was computed by dividing total bytes by the sum of per-operation latencies:
+`BenchmarkStats` computed throughput as total bytes divided by the sum of per-operation latencies:
 
 $$
 \text{Throughput}_{\text{old}} = \frac{\text{total\_bytes}}{\sum_{i} \text{latency}_i}
 $$
 
-With one thread running sequentially, the sum of per-op latencies roughly matches wall-clock time. With $N$ concurrent threads, latencies overlap in time, so the denominator grows to roughly $N \times T_{\text{wall}}$. The printed number collapses to a single thread's rate rather than aggregate throughput. As concurrency increases, contention raises per-op latency faster than total throughput grows, making a 4.4 GB/s run look slower at 16 threads than at 1.
+With a single sequential thread, the latency sum approximates wall-clock time. With $N$ concurrent threads, latencies overlap, so the denominator expands to roughly $N \times T_{\text{wall}}$ and the ratio collapses to a per-thread rate. Under higher concurrency, contention increases per-op latency faster than aggregate bandwidth grows, causing the reported number to fall as more threads are added.
 
-## Three related bugs hiding in the same path
+## Three coupled issues in the same path
 
-Switching the denominator to wall-clock time would have been a three-line diff, but reading the full `load` and `concurrent_load` loops surfaced three coupled issues:
+Inspecting `load` and `concurrent_load` exposed three related defects:
 
-1. **Verification ran inside the timed window.** In `concurrent_load`, `VerifyBuffer` sat between the start and end latches, and `load` verified inline after starting the timer. Moving to wall-clock throughput without relocating verification would fold CPU verification time into I/O throughput.
-2. **`--verify` and `--verify_rate` were ignored.** `concurrent_load` verified every batch unconditionally instead of checking `ShouldVerify()`.
-3. **Checksum failures never failed the run.** `concurrent_load` never called `CheckVerification()`. Mismatches were printed in per-run stats, yet the global failure counter stayed zero, the process exited `0`, and `--fail_fast` had no effect.
+1. `concurrent_load` executed `VerifyBuffer` between the start and end latches, and `load` verified inline after starting its timer. Switching to wall-clock throughput alone would fold verification CPU time into I/O time.
+2. `concurrent_load` ignored `--verify` and `--verify_rate`, verifying every batch unconditionally instead of calling `ShouldVerify()`.
+3. `concurrent_load` never called `CheckVerification()`. Mismatches appeared in per-run logs but did not update the global counter, leaving the exit code at `0` and rendering `--fail_fast` ineffective.
 
-Taking an extra half hour to trace neighboring invariants usually turns a quick patch into a clean PR that maintainers actually trust.
+## Implementation
 
-## Separating wall-clock throughput from post-timer verification
+All changes stay inside `mooncake-store/benchmarks/storage_backend_bench.cpp`.
 
-The fix stays contained in `mooncake-store/benchmarks/storage_backend_bench.cpp` and splits cleanly into three parts.
-
-First, `GetThroughputMBps()` now divides total bytes by the measured wall-clock duration (`GetElapsedSeconds()`), and the summary header reads `MB/s (wall)`. The old latency-sum figure is preserved as `GetBusyRateMBps()` and labeled explicitly as per-thread busy rate so harness overhead stays visible:
+First, `GetThroughputMBps()` now divides total bytes by `GetElapsedSeconds()`, and the summary header reads `MB/s (wall)`. The latency-sum metric is retained separately as `GetBusyRateMBps()` (per-thread busy rate) to keep harness overhead observable:
 
 ```cpp
 double GetThroughputMBps() const {
@@ -52,13 +50,13 @@ double GetBusyRateMBps() const {
 }
 ```
 
-Second, a new `VerifyReadback()` helper re-reads the batches selected by `ShouldVerify()` *after* the timer stops, checking buffers through the `slice.ptr` entries left in the load map (in case a backend redirects slice pointers). In `concurrent_load`, a `timer_stopped` latch holds early-finishing worker threads until the main thread stops the wall clock, preventing readback I/O from stealing bandwidth from threads still being timed.
+Second, a new `VerifyReadback()` helper re-reads batches selected by `ShouldVerify()` after the timer stops and verifies them via the `slice.ptr` entries left in the load map (accommodating backends that redirect slice pointers). In `concurrent_load`, a `timer_stopped` latch holds threads that finish early until the main thread stops the clock, preventing readback I/O from contending with threads still being timed.
 
-Third, `concurrent_load` now honors `--verify` / `--verify_rate` and reports failures through `CheckVerification()`.
+Third, `concurrent_load` now wires up `ShouldVerify()` and `CheckVerification()`.
 
-## Validating the fix against `fio`
+## Before/after comparison and `fio` reference
 
-When changing a benchmark, numbers matter more than explanations. I ran before-and-after builds alternately on the same machine (Samsung 990 PRO 1 TB, ext4, 20 cores, 30 GiB RAM), 3 runs each taking medians, with the Bucket backend, 128 KiB values, batch size 32, 200 batches per thread, and page cache dropped between pre-population and timed reads (`--cache_mode=drop_cache_external`). Alongside it, I ran cold 128k `fio` `randread` with matching thread counts:
+Before and after builds were run alternately on the same host (Samsung 990 PRO 1 TB, ext4, Linux 7.0.0-44, 20 cores, 30 GiB RAM), taking medians of 3 runs each. Configuration: Bucket backend, 128 KiB values, batch size 32, 200 batches per thread, `--cache_mode=drop_cache_external` to drop the page cache between pre-population and timed reads. Reference `fio` runs used `rw=randread bs=128k ioengine=psync direct=0` with the page cache dropped before each run.
 
 | Threads | Before: reported MB/s | Before: bytes / wall | After: reported MB/s | `fio` randread 128k (cold, MB/s) |
 | --- | --- | --- | --- | --- |
@@ -68,14 +66,12 @@ When changing a benchmark, numbers matter more than explanations. I ran before-a
 | 8 | 575 | 3951 | 4005 | 3816 |
 | 16 | 315 | 4429 | 4404 | 4330 |
 
-After the patch, reported throughput matches `bytes / wall` and tracks `fio` from 1 thread (`510` vs `529 MB/s`) up to 16 threads (`4404` vs `4330 MB/s`). For single-threaded cold `load`, wall time also dropped from `4.16 s` to `3.59 s` once verification left the timed loop.
+Reported throughput now matches `bytes / wall` and tracks `fio` from 1 thread (`510` vs `529 MB/s`) to 16 threads (`4404` vs `4330 MB/s`). Single-threaded cold `load` wall time dropped from `4.16 s` to `3.59 s` after removing inline verification from the timed loop.
 
-## Calling out behavioral trade-offs upfront in the PR
+## Behavioral boundaries
 
-One habit that speeds up upstream code review is listing subtle behavioral changes explicitly instead of hoping reviewers won't notice:
+Three semantic changes were documented explicitly in the PR:
 
-- Verification now validates a second readback of stored data (matching `offload`), which catches corrupted storage but not a transient single-read glitch.
-- `load --fail_fast` now exits after the readback pass rather than mid-loop, preserving the same error and exit code.
-- Single-threaded `offload` wall-clock throughput now includes `FillBuffer` and request setup between ops (~15% on my machine), while `Busy rate` retains the backend-only figure.
-
-Spell out the root cause, back it with an external reference like `fio`, and state the trade-offs plainly — that combination makes reviewing and merging a PR straightforward.
+- Verification checks a post-timer readback of stored data (matching `offload`), catching stored corruption but not single-read transient glitches.
+- `load --fail_fast` now exits after the readback pass rather than on the first bad key, preserving the same error and exit code.
+- Single-threaded `offload` wall-clock throughput includes `FillBuffer` and request setup (~15% of wall time on this host); the existing harness-overhead warning triggers accordingly and `Busy rate` preserves the backend-only figure.

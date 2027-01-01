@@ -1,44 +1,40 @@
 ---
-title: "给 Mooncake 修一个基准测试 Bug，为什么 16 线程只跑出 315 MB/s"
+title: "修复 Mooncake 存储基准测试的多线程吞吐统计错误"
 date: 2027-01-01T15:32:00+08:00
 draft: false
 tags: ["mooncake", "open-source", "storage", "benchmark", "cpp"]
-summary: "记录我在 kvcache-ai/Mooncake#6119 里排查并修复多线程存储压测吞吐口径错误的全过程，包括顺手挖出的三个校验漏洞、latch 隔离设计与面向审稿人的 fio 对照证据。"
+summary: "记录 kvcache-ai/Mooncake#6119 的排查与修复过程，包括多线程吞吐分母错误、计时窗口内的校验干扰、latch 隔离方案以及与 fio 的对照实测。"
 ---
 
-第一次给知名开源基础设施项目提 PR，从压测工具或者单测里的异常数字入手往往最稳。这次要聊的是我合并进 [kvcache-ai/Mooncake](https://github.com/kvcache-ai/Mooncake) 的 [PR #6119](https://github.com/kvcache-ai/Mooncake/pull/6119)，改动集中在一个文件 `mooncake-store/benchmarks/storage_backend_bench.cpp`。
+本文记录我合入 [kvcache-ai/Mooncake](https://github.com/kvcache-ai/Mooncake) 的 [PR #6119](https://github.com/kvcache-ai/Mooncake/pull/6119)，改动集中在单文件 `mooncake-store/benchmarks/storage_backend_bench.cpp`。
 
-起因很直白。在单块 Samsung 990 PRO NVMe 上跑冷读压测，16 个线程在 2.9 秒里实实在在搬完了 12.5 GiB 数据，折算下来大约是 4.4 GB/s，和 `fio` 测出来的裸盘性能一致。但 `storage_backend_bench` 屏幕最后打印出的吞吐只有 315 MB/s。更反常的是，线程数从 1 加到 16，工具报出的吞吐一路往下掉，从 569 MB/s 跌到了 315 MB/s。
+问题来自一组冷读压测数据。在单块 Samsung 990 PRO NVMe 上运行 `concurrent_load`，16 个线程在 2.9 秒内共读取 12.5 GiB 数据，按墙钟时间折算约为 4.4 GB/s，与同机 `fio` 测得的随机冷读带宽接近。但压测程序上报的吞吐仅为 315 MB/s。随着线程数从 1 增至 16，上报值反而由 569 MB/s 降至 315 MB/s。
 
-## 为什么线程越多，吞吐反而越低
+## 吞吐随线程数上升而下降的原因
 
-翻开 `BenchmarkStats` 的计算代码，问题一眼就能看出来。原实现把吞吐定义成总字节数除以所有操作延迟的累加和，也就是用下面这条式子算的。
+查看 `BenchmarkStats` 的实现，原代码将吞吐定义为总字节数除以所有操作耗时之和。
 
 $$
 \text{Throughput}_{\text{old}} = \frac{\text{total\_bytes}}{\sum_{i} \text{latency}_i}
 $$
 
-单线程顺序执行时，每次操作首尾相接，延迟累加和近似等于墙钟时间，这个公式勉强说得过去。一旦换成 $N$ 个线程并发读写，各线程的延迟在时间轴上是重叠的，把所有线程的延迟直接加起来，分母大概会被放大成 $N \times T_{\text{wall}}$。
+单线程顺序执行时，各次操作不重叠，耗时之和近似于墙钟时间。但在 $N$ 线程并发场景下，各线程的 I/O 耗时在时间轴上重叠，分母被放大至约 $N \times T_{\text{wall}}$，计算结果退化为单线程平均速率。线程数增加后，队列与锁竞争抬高单次操作的平均延迟，导致上报数值随并发度升高而下降。
 
-算出来的数字自然退化成单个线程的平均速率，而不是整个存储后端的聚合吞吐。线程开得越多，队列和锁竞争越激烈，单次操作的平均延迟拉长，分母膨胀得比分子更快，于是就出现了硬件明明交付了 4.4 GB/s、压测程序却越跑越慢的假象。
+## 同一调用路径下的三处连带缺陷
 
-## 动手改之前，顺藤摸瓜查出的三个连带问题
+排查 `load` 与 `concurrent_load` 的完整执行路径时，发现三处与计时及校验相关的并发问题。
 
-如果只把分母从延迟累加和换成墙钟时间，PR 看起来三行就能交差，但顺着调用链把 `load` 和 `concurrent_load` 通读一遍，我发现同一段代码里还藏着三个连带毛病。
+其一，`concurrent_load` 将 `VerifyBuffer` 置于起止 latch 之间，`load` 也在计时器启动后内联执行校验。若仅将分母替换为墙钟时间，CPU 校验开销仍会混入 I/O 耗时。
 
-第一个问题是数据校验卡在计时窗口里。`concurrent_load` 把 `VerifyBuffer` 放在起止 latch 之间，`load` 也在开启计时器后直接做在线校验。如果贸然改成墙钟吞吐，CPU 校验时间就会被算进存储 I/O 耗时里，测出来的数据照样失真。
+其二，`concurrent_load` 未调用 `ShouldVerify()`，忽略了 `--verify` 与 `--verify_rate` 参数，对每个 batch 均执行校验。
 
-第二个问题是开关失效。`concurrent_load` 没有调用 `ShouldVerify()`，直接忽略了命令行传入的 `--verify` 和 `--verify_rate`，不管配成什么都会无条件校验每一个 batch。
+其三，`concurrent_load` 未调用 `CheckVerification()`。发生校验失败时，仅在单次统计中输出日志，不会累加至全局失败计数，进程仍返回退出码 0，`--fail_fast` 不生效。
 
-第三个问题是失败不报错。`concurrent_load` 从未调用 `CheckVerification()`，就算校验出现不匹配，也只会在单次统计里打印一行，不会累加到全局失败计数器。结果就是进程照样以状态码 0 退出，`--fail_fast` 参数没有生效。
+## 修复实现
 
-修开源项目的 PR 时，花半小时把周边调用路径理顺，往往比急着交一个局部补丁更有价值。
+修改限定在 `mooncake-store/benchmarks/storage_backend_bench.cpp` 内部，分为指标拆分、校验后移与参数接线三部分。
 
-## 修复思路和多线程计时边界
-
-为了尽量减小审查负担，这次改动克制在 `mooncake-store/benchmarks/storage_backend_bench.cpp` 单个文件内，拆成三步落地。
-
-第一步是把指标口径说清楚。`GetThroughputMBps()` 改成用实测阶段的墙钟时间 `GetElapsedSeconds()` 作分母，汇总表表头同步标明 `MB/s (wall)`。原来的延迟累加口径没有直接删掉，而是保留成独立的 `GetBusyRateMBps()`，明确标注为单线程口径的后端繁忙速率，方便排查调用框架本身有没有额外开销。
+指标层面，`GetThroughputMBps()` 改为按实测阶段墙钟时间 `GetElapsedSeconds()` 计算，汇总表列头调整为 `MB/s (wall)`。原有的延迟累加口径保留为 `GetBusyRateMBps()`，标明为单线程视角的后端繁忙速率，用于辅助观察框架自身开销。
 
 ```cpp
 double GetThroughputMBps() const {
@@ -56,15 +52,13 @@ double GetBusyRateMBps() const {
 }
 ```
 
-第二步是把校验挪出计时区。我抽了一个 `VerifyReadback()` 函数，在计时器停止之后，按 `ShouldVerify()` 抽样重读已测的 batch，并且通过 load map 里留下的 `slice.ptr` 读取内容，避免某些后端重定向指针后读错地址。
+校验层面，新增 `VerifyReadback()` 函数，在计时器停止后按 `ShouldVerify()` 抽样重读已测 batch，并通过 load map 中保留的 `slice.ptr` 读取数据，以兼容会重定向缓冲指针的后端实现。针对 `concurrent_load` 中各线程结束时刻不一致的问题，增设 `timer_stopped` latch，确保先结束的工作线程等待主线程停表后再开始重读校验，避免校验流量与仍在计时的读线程争抢磁盘带宽。
 
-多线程场景下这里还有一个细节。16 个线程不会在同一微秒结束，跑得快的线程如果立刻启动 `VerifyReadback()`，重读 I/O 就会和还没跑完的线程抢带宽，污染它们的计时。我在 `concurrent_load` 里补了一道 `timer_stopped` latch，所有工作线程等主线程停表之后再统一开始校验。
+参数层面，`concurrent_load` 接入 `ShouldVerify()` 与 `CheckVerification()`，使 `--verify`、`--verify_rate` 和 `--fail_fast` 恢复预期行为。
 
-最后是补齐 `concurrent_load` 对 `--verify`、`--verify_rate` 和 `CheckVerification()` 的接线，让校验失败时能正确返回非零退出码并响应 `--fail_fast`。
+## 修改前后实测与 fio 对照
 
-## 用 fio 交叉对照，把 PR 证据写扎实
-
-改完性能基准工具，最怕只贴一句「我觉得现在对了」。提交 PR 前，我在同一台机器上把修改前和修改后的二进制交替各跑了 3 轮取中位数，配置为 Bucket 后端、128 KiB 值大小、batch 32、每线程 200 个 batch，并在每轮冷读前通过 `--cache_mode=drop_cache_external` 清空页缓存。同时用 `fio` 的 `randread` 128k 冷读做外部参照，结果如下。
+对比测试在同一台主机上交替运行修改前后的构建版本，每档运行 3 次取中位数。测试硬件为 Samsung 990 PRO 1 TB、ext4、Linux 7.0.0-44、20 核 CPU 与 30 GiB 内存，使用 Bucket 后端、128 KiB 值大小、batch 32、每线程 200 个 batch，并在预热与计时读之间通过 `--cache_mode=drop_cache_external` 清理页缓存。对照组采用 `fio` 的 128k 随机冷读，`ioengine=psync`、`direct=0`，每次运行前同样清空页缓存。
 
 | 线程数 | 修复前上报 MB/s | 修复前实测字节/墙钟 | 修复后上报 MB/s | fio 128k 冷读 MB/s |
 | --- | --- | --- | --- | --- |
@@ -74,14 +68,12 @@ double GetBusyRateMBps() const {
 | 8 | 575 | 3951 | 4005 | 3816 |
 | 16 | 315 | 4429 | 4404 | 4330 |
 
-表格摆出来，结论不需要多解释。修复后上报吞吐和墙钟实测吻合，从 1 线程 510 MB/s 一路扩展到 16 线程 4404 MB/s，紧贴 `fio` 的 4330 MB/s。单线程冷读 `load` 的墙钟耗时也因为校验移出计时区，从 4.16 秒降到 3.59 秒。
+修复后，上报吞吐与墙钟实测带宽一致，从 1 线程的 510 MB/s 扩展至 16 线程的 4404 MB/s，与 `fio` 的 529 至 4330 MB/s 趋势吻合。单线程冷读 `load` 因校验移出计时区，墙钟耗时由 4.16 秒降至 3.59 秒。
 
-## 提 PR 时写给审稿人的几句实话
+## 行为变更边界
 
-除了贴对照数据，我在 PR 描述里专门单列了一节「审稿人需要知道的行为变化」，把三件可能影响现有习惯的副作用提前说清楚。
+本次修改在语义上带来三处变化，已在 PR 说明中明确列出。
 
-- 校验现在核对的是第二次重读的数据，不是计时读当次返回的缓冲区，能抓出落盘写错，但抓不到只在单次读取时偶发的瞬态错误。
-- `load` 配合 `--fail_fast` 原来遇到第一个坏 key 就中断，现在会在 readback 阶段结束后以相同错误和退出码终止。
-- 单线程 `offload` 的墙钟吞吐会把两次操作之间的 `FillBuffer` 和请求组装算进去，大约占墙钟的 15%，但原有的框架开销告警会正常触发，同时 `Busy rate` 依然给出纯后端数字。
-
-把权衡和边界提前摊在桌面上，审稿人不用自己猜你漏了什么，沟通成本低很多，这个 PR 也很顺利就合并进了主干。
+- 校验核对的对象改为计时结束后二次重读的数据，与 `offload` 现有逻辑一致。该方式可检出持久化写入错误，但无法捕获仅在单次读取中偶发的瞬态错误。
+- `load` 配合 `--fail_fast` 原先在首个错误 key 处中止，现改为在 readback 校验结束后返回相同的错误信息与非零退出码。
+- 单线程 `offload` 的墙钟吞吐会包含操作间隔中的 `FillBuffer` 与请求构造耗时，在本机约占墙钟时间的 15%。原有的框架开销提示会据此触发，纯后端速率仍可通过 `Busy rate` 查看。

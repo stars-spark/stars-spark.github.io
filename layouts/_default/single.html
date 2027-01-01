@@ -29,6 +29,12 @@
     </div>
 
     {{ if eq .Section "posts" }}
+      <p class="post-license">
+        {{ i18n "license_prefix" }}
+        <a href="{{ i18n "license_url" }}" target="_blank" rel="license noopener">{{ i18n "license_name" }}</a>
+        {{ i18n "license_suffix" }}
+      </p>
+
       <nav class="post-pager" aria-label="Post navigation">
         <div>
           {{ with .PrevInSection }}

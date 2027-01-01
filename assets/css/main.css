@@ -871,9 +871,34 @@ a.tag-chip:hover {
   color: var(--accent);
 }
 
+/* License notice */
+.post-license {
+  margin: 44px 0 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.post-license a {
+  color: var(--ink-strong);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  border-bottom: 1px solid var(--border-strong);
+  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+.post-license a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 /* Prev / Next article nav */
 .post-pager {
-  margin-top: 56px;
+  margin-top: 28px;
   padding-top: 24px;
   border-top: 1px solid var(--border);
   display: grid;

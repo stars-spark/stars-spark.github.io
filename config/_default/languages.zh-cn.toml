@@ -1,0 +1,23 @@
+disabled = false
+locale = "zh-CN"
+label = "中文"
+weight = 1
+title = "Jiale Li"
+
+[params]
+  displayName = "中文"
+  isoCode = "zh-CN"
+  rtl = false
+  dateFormat = "2006-01-02"
+  description = "Notes on LLM inference systems, KV cache storage, data movement, and GPU kernels."
+
+[params.author]
+  name = "Jiale Li"
+  image = "img/avatar.jpg"
+  imageQuality = 96
+  headline = "LLM inference systems, KV cache storage & data movement"
+  bio = "Undergraduate in IoT Engineering at Hohai University. Notes on LLM serving, KV cache, GPU kernels, and open-source debugging."
+  links = [
+    { github = "https://github.com/stars-spark" },
+    { rss = "https://stars-spark.github.io/index.xml" }
+  ]

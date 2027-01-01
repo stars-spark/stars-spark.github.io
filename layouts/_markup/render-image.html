@@ -1,33 +1,77 @@
-{{- $u := urls.Parse .Destination -}}
-{{- $src := $u.String -}}
-{{- $defaults := dict "decoding" "async" -}}
-{{- if not $u.IsAbs -}}
-  {{- /* Allow Obsidian image paths pointing at static/images/... to work both in Obsidian and Hugo */ -}}
-  {{- $cleanSrc := replaceRE `^(\.\./)*/?static/` "/" $src -}}
-  {{- if ne $cleanSrc $src -}}
-    {{- $src = $cleanSrc -}}
-  {{- else -}}
-    {{- $path := strings.TrimPrefix "./" $u.Path }}
-    {{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
-      {{- $src = .RelPermalink -}}
-      {{- with $u.RawQuery -}}
-        {{- $src = printf "%s?%s" $src . -}}
-      {{- end -}}
-      {{- with $u.Fragment -}}
-        {{- $src = printf "%s#%s" $src . -}}
-      {{- end -}}
-      {{- $processableFormats := (slice "jpg" "jpeg" "png" "tif" "bmp" "gif" "webp") -}}
-      {{- if and (in $processableFormats .MediaType.SubType) (not (or $.Attributes.width $.Attributes.height)) -}}
-        {{- $defaults = merge $defaults (dict "width" (string .Width) "height" (string .Height)) -}}
-      {{- end -}}
-    {{- end -}}
+{{- define "RenderImageSimple" -}}
+  {{- $imgObj := .imgObj -}}
+  {{- $src := .src -}}
+  {{- $alt := .alt -}}
+  <img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
+    alt="{{ $alt }}"
+    src="{{ $src }}"
+    {{ with $imgObj -}}
+      {{ with $imgObj.Width }}width="{{ . }}"{{ end }}
+      {{ with $imgObj.Height }}height="{{ . }}"{{ end }}
+    {{- end }}>
+{{- end -}}
+
+{{- define "RenderImageResponsive" -}}
+  {{- $imgObj := .imgObj -}}
+  {{- $alt := .alt -}}
+  {{- $image := partial "functions/responsive-image.html" (dict "resource" $imgObj "widths" (slice 480 800 1280) "src" 800 "optimize" true) -}}
+
+  <img
+    class="my-0 rounded-md"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="auto"
+    alt="{{ $alt }}"
+    {{ with $imgObj.Width }}width="{{ . }}"{{ end }}
+    {{ with $imgObj.Height }}height="{{ . }}"{{ end }}
+    src="{{ $image.src }}"
+    {{ with $image.srcset }}srcset="{{ . }}" sizes="(min-width: 768px) 50vw, 65vw"{{ end }}
+    data-zoom-src="{{ $imgObj.RelPermalink }}">
+{{- end -}}
+
+{{- define "RenderImageCaption" -}}
+  {{- with .caption -}}
+    <figcaption>{{ . | markdownify }}</figcaption>
   {{- end -}}
 {{- end -}}
-{{- $attributes := merge $defaults (merge .Attributes (dict "alt" .Text "src" $src "title" (.Title | transform.HTMLEscape) "loading" "lazy")) -}}
-<img
-  {{- range $k, $v := $attributes -}}
+
+{{- $disableImageOptimizationMD := .Page.Site.Params.disableImageOptimizationMD | default false -}}
+{{- $rawDest := .Destination -}}
+{{- $cleanDest := replaceRE `^(\.\./)*/?static/` "/" $rawDest -}}
+{{- $urlStr := $cleanDest | safeURL -}}
+{{- $url := urls.Parse $urlStr -}}
+{{- $altText := .Text -}}
+{{- $caption := .Title -}}
+{{- $isRemote := findRE "^(https?|data)" $url.Scheme -}}
+{{- $resource := "" -}}
+
+{{- if not $isRemote -}}
+  {{- $resource = or ($.Page.Resources.GetMatch $urlStr) (resources.Get $urlStr) -}}
+{{- end -}}
+
+<figure
+  {{- range $k, $v := .Attributes -}}
     {{- if $v -}}
-      {{- printf " %s=%q" $k $v | safeHTMLAttr -}}
+      {{- printf " %s=%q" $k ($v | transform.HTMLEscape) | safeHTMLAttr -}}
     {{- end -}}
   {{- end -}}>
-{{- /**/ -}}
+  {{- if $isRemote -}}
+    {{- template "RenderImageSimple" (dict "imgObj" "" "src" $urlStr "alt" $altText) -}}
+  {{- else if $resource -}}
+    {{- $isSVG := eq $resource.MediaType.SubType "svg" -}}
+    {{- $shouldOptimize := and (not $disableImageOptimizationMD) (not $isSVG) -}}
+    {{- if $shouldOptimize -}}
+      {{- template "RenderImageResponsive" (dict "imgObj" $resource "alt" $altText) -}}
+    {{- else -}}
+      {{- template "RenderImageSimple" (dict "imgObj" $resource "src" $resource.RelPermalink "alt" $altText) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- template "RenderImageSimple" (dict "imgObj" "" "src" $urlStr "alt" $altText) -}}
+  {{- end -}}
+
+  {{- template "RenderImageCaption" (dict "caption" $caption) -}}
+</figure>

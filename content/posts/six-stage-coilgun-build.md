@@ -9,6 +9,8 @@ summary: "Build log from July 2021 documenting a six-stage optically triggered e
 
 Right after my high school entrance exams in July 2021, I spent a little over a week building a six-stage electromagnetic coilgun at home. Back then I had not touched embedded firmware or systems programming yet—I was simply fascinated by electromagnetic acceleration and high-voltage pulse circuits, and wanted to solder one together from scratch.
 
+> **Safety warning:** This post is a personal retrospective archive, not a how-to guide. Do not attempt to replicate this build. High-voltage capacitor banks charged to hundreds of volts carry a lethal electric-shock hazard, and high-velocity metal projectiles pose serious injury risks.
+
 ## Six-Stage Optical Trigger Architecture
 
 The operating principle is straightforward. A ZVS high-voltage boost module charges six banks of electrolytic capacitors, each paired with an acceleration coil wound along the barrel. Infrared photo-interrupters between stages detect the ferromagnetic projectile as it passes and trigger the next stage's SCR discharge so the projectile accelerates sequentially down the barrel.

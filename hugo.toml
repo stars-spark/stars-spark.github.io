@@ -44,6 +44,7 @@ buildExpired = false
   author = "stars-spark"
   github = "https://github.com/stars-spark"
   avatar = "/img/avatar.jpg"
+  goatcounter = "stars-spark"
 
 [markup]
   [markup.goldmark]

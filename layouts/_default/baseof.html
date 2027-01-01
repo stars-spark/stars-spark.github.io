@@ -109,7 +109,12 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>© {{ now.Year }} {{ site.Title }}</span>
+      <div class="footer-meta">
+        <span>© {{ now.Year }} {{ site.Title }}</span>
+        {{ with site.Params.goatcounter }}
+          <span class="footer-views" id="site-views" data-gc-code="{{ . }}" data-label="{{ i18n "site_views_prefix" }}" hidden></span>
+        {{ end }}
+      </div>
       <div class="footer-links">
         <a href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub</a>
         <a href="{{ "index.xml" | relLangURL }}">RSS</a>
@@ -133,5 +138,8 @@
 
   {{ $js := resources.Get "js/main.js" | resources.Minify | fingerprint }}
   <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+  {{ with site.Params.goatcounter }}
+    <script data-goatcounter="https://{{ . }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  {{ end }}
 </body>
 </html>

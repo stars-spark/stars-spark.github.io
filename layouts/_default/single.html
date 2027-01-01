@@ -12,6 +12,9 @@
           <span>{{ i18n "words_count" .WordCount }}</span>
           <span>·</span>
           <span>{{ i18n "min_read" .ReadingTime }}</span>
+          {{ with site.Params.goatcounter }}
+            <span class="post-views" id="post-views" data-gc-code="{{ . }}" data-gc-path="{{ $.RelPermalink }}" data-suffix="{{ i18n "views_suffix" }}" hidden></span>
+          {{ end }}
         </div>
       {{ end }}
       <h1 class="article-title">{{ .Title }}</h1>

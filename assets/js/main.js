@@ -159,4 +159,49 @@
       openSearch();
     }
   });
+
+  // 7. GoatCounter live view counters (graceful fallback if blocked)
+  const fetchCount = async (code, rawPath) => {
+    const candidates = rawPath === 'TOTAL'
+      ? ['TOTAL']
+      : [rawPath, rawPath.replace(/\/$/, '') || '/'];
+    for (const p of candidates) {
+      try {
+        const res = await fetch('https://' + code + '.goatcounter.com/counter/' + encodeURIComponent(p) + '.json');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.count) return data.count;
+        }
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
+  };
+
+  const initCounters = () => {
+    const siteEl = document.getElementById('site-views');
+    if (siteEl && siteEl.dataset.gcCode) {
+      fetchCount(siteEl.dataset.gcCode, 'TOTAL').then((cnt) => {
+        if (cnt) {
+          siteEl.textContent = ' · ' + (siteEl.dataset.label || 'Total views') + ' ' + cnt;
+          siteEl.hidden = false;
+        }
+      });
+    }
+    const postEl = document.getElementById('post-views');
+    if (postEl && postEl.dataset.gcCode) {
+      const path = postEl.dataset.gcPath || window.location.pathname;
+      fetchCount(postEl.dataset.gcCode, path).then((cnt) => {
+        if (cnt) {
+          postEl.textContent = '· ' + cnt + ' ' + (postEl.dataset.suffix || 'views');
+          postEl.hidden = false;
+        }
+      });
+    }
+  };
+
+  if (document.getElementById('site-views') || document.getElementById('post-views')) {
+    setTimeout(initCounters, 600);
+  }
 })();

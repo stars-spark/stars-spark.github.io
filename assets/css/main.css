@@ -154,12 +154,59 @@ button {
   color: var(--ink-strong);
 }
 
-.brand-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
+.brand-mark {
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
+  overflow: visible;
+}
+
+.brand-mark .mark-frame {
+  fill: none;
+  stroke: var(--ink-strong);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 520ms var(--ease-out), stroke 240ms var(--ease-out);
+}
+
+.brand-mark .mark-orbit {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 5.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brand-orbit-spin 18s linear infinite;
+}
+
+.brand-mark .mark-spark {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brand-spark-breathe 4.4s ease-in-out infinite;
+  transition: transform 520ms var(--ease-out), fill 240ms var(--ease-out);
+}
+
+.brand:hover .brand-mark .mark-frame {
+  transform: rotate(90deg) scale(1.04);
+  stroke: var(--accent);
+}
+
+.brand:hover .brand-mark .mark-spark {
+  animation: none;
+  transform: rotate(90deg) scale(1.16);
+}
+
+@keyframes brand-orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes brand-spark-breathe {
+  0%, 100% { transform: scale(0.94); opacity: 0.92; }
+  50% { transform: scale(1.06); opacity: 1; }
 }
 
 .site-nav {

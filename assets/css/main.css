@@ -481,14 +481,13 @@ button {
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border);
-  background: #ffffff;
-  padding: 8px;
+  background: var(--surface);
 }
 
 .featured-thumb img {
   width: 100%;
   height: auto;
-  border-radius: 6px;
+  display: block;
 }
 
 /* Editorial Post Index Rows */
@@ -792,7 +791,7 @@ a.tag-chip:hover {
 .prose figure img {
   margin: 0 auto;
   border-radius: var(--radius-sm);
-  background: #ffffff;
+  background: transparent;
   cursor: zoom-in;
 }
 
@@ -1072,7 +1071,7 @@ dialog.lightbox-dialog {
   padding: 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 dialog.lightbox-dialog img {

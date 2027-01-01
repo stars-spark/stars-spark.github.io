@@ -1,0 +1,53 @@
+:root {
+    --main-width: 760px;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+        "Noto Sans CJK SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+code,
+pre,
+kbd,
+samp {
+    font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular,
+        Menlo, Monaco, Consolas, monospace;
+}
+
+.post-content {
+    line-height: 1.78;
+    font-size: 16.5px;
+}
+
+.post-content p {
+    margin-bottom: 1.15em;
+}
+
+.post-content img {
+    border-radius: 6px;
+    border: 1px solid var(--border);
+}
+
+.post-content blockquote {
+    border-inline-start: 3px solid var(--secondary);
+    opacity: 0.92;
+}
+
+.katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25em 0;
+}
+
+.home-info .entry-header h1 {
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+}
+
+.home-info .entry-content {
+    font-size: 1rem;
+    line-height: 1.7;
+}

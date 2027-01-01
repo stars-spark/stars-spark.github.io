@@ -1,0 +1,127 @@
+baseURL: "https://stars-spark.github.io/"
+title: "Jiale Li"
+theme: ["PaperMod"]
+
+locale: "zh-CN"
+timeZone: "Asia/Shanghai"
+hasCJKLanguage: true
+enableRobotsTXT: true
+enableEmoji: true
+buildDrafts: false
+buildFuture: true
+buildExpired: false
+
+pagination:
+  pagerSize: 10
+
+minify:
+  disableXML: true
+  minifyOutput: true
+
+outputs:
+  home:
+    - HTML
+    - RSS
+    - JSON
+
+taxonomies:
+  tag: tags
+
+params:
+  env: production
+  title: "Jiale Li"
+  description: "Notes on LLM inference systems, KV cache storage, data movement, and GPU kernels."
+  author: "Jiale Li"
+  DateFormat: "2006-01-02"
+  defaultTheme: auto
+  disableThemeToggle: false
+
+  ShowReadingTime: true
+  ShowShareButtons: false
+  ShowPostNavLinks: true
+  ShowBreadCrumbs: true
+  ShowCodeCopyButtons: true
+  ShowWordCount: true
+  ShowRssButtonInSectionTermList: true
+  UseHugoToc: true
+  disableSpecial1stPost: false
+  disableScrollToTop: false
+  comments: false
+  hidemeta: false
+  hideSummary: false
+  showtoc: true
+  tocopen: false
+  math: true
+
+  assets:
+    disableHLJS: true
+
+  label:
+    text: "Jiale Li"
+    iconHeight: 28
+
+  homeInfoParams:
+    Title: "Hi, I'm Jiale"
+    Content: >
+      Notes on LLM inference systems, KV cache storage and data movement,
+      GPU kernel debugging, and paper reading.
+
+  socialIcons:
+    - name: github
+      url: "https://github.com/stars-spark"
+    - name: rss
+      url: "/index.xml"
+
+  fuseOpts:
+    isCaseSensitive: false
+    shouldSort: true
+    location: 0
+    distance: 1000
+    threshold: 0.4
+    minMatchCharLength: 0
+    limit: 10
+    keys: ["title", "permalink", "summary", "content"]
+
+menu:
+  main:
+    - identifier: posts
+      name: Posts
+      url: /posts/
+      weight: 10
+    - identifier: archives
+      name: Archives
+      url: /archives/
+      weight: 20
+    - identifier: tags
+      name: Tags
+      url: /tags/
+      weight: 30
+    - identifier: search
+      name: Search
+      url: /search/
+      weight: 40
+    - identifier: about
+      name: About
+      url: /about/
+      weight: 50
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+    extensions:
+      passthrough:
+        enable: true
+        delimiters:
+          block:
+            - ["\\[", "\\]"]
+            - ["$$", "$$"]
+          inline:
+            - ["\\(", "\\)"]
+            - ["$", "$"]
+  highlight:
+    noClasses: false
+    codeFences: true
+    guessSyntax: true
+    lineNos: false
+    style: monokai

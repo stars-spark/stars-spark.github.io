@@ -117,6 +117,8 @@
       </div>
       <div class="footer-links">
         <a href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub</a>
+        {{ with site.Params.x }}<a href="{{ . }}" target="_blank" rel="noopener">X</a>{{ end }}
+        {{ with site.Params.email }}<a href="mailto:{{ . }}">Email</a>{{ end }}
         <a href="{{ "index.xml" | relLangURL }}">RSS</a>
         <a href="{{ "about/" | relLangURL }}">{{ i18n "nav_about" }}</a>
       </div>

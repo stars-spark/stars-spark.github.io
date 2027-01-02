@@ -15,3 +15,5 @@ showtoc: false
 ### 联系
 
 - GitHub：[github.com/stars-spark](https://github.com/stars-spark)
+- X：[@JackLee450530](https://x.com/JackLee450530)
+- 邮箱：[3560701871lijiale@gmail.com](mailto:3560701871lijiale@gmail.com)

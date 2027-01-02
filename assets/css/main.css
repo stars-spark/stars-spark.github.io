@@ -1182,7 +1182,8 @@ dialog.lightbox-dialog img {
 
 .footer-links {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 8px 18px;
 }
 
 .footer-links a:hover { color: var(--accent); }

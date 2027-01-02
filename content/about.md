@@ -16,3 +16,5 @@ While reading codebases to learn how real systems work, I occasionally submit sm
 ### Contact
 
 - GitHub: [github.com/stars-spark](https://github.com/stars-spark)
+- X: [@JackLee450530](https://x.com/JackLee450530)
+- Email: [3560701871lijiale@gmail.com](mailto:3560701871lijiale@gmail.com)

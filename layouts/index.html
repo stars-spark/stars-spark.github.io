@@ -5,6 +5,8 @@
     <p class="masthead-lead">{{ site.Params.bio }}</p>
     <div class="masthead-meta">
       <a class="text-link" href="{{ site.Params.github }}" target="_blank" rel="noopener">GitHub</a>
+      {{ with site.Params.x }}<a class="text-link" href="{{ . }}" target="_blank" rel="noopener">X</a>{{ end }}
+      {{ with site.Params.email }}<a class="text-link" href="mailto:{{ . }}">Email</a>{{ end }}
       <a class="text-link" href="{{ "posts/" | relLangURL }}">{{ i18n "all_writing" }}</a>
       <a class="text-link" href="{{ "about/" | relLangURL }}">{{ i18n "nav_about" }}</a>
       <a class="text-link" href="{{ "index.xml" | relLangURL }}">RSS</a>

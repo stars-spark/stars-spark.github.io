@@ -11,6 +11,15 @@ summary: "记录 2026 年 MCM C 题 Meritorious Winner 建模方案，以约束�
 
 围绕这套不完全信息赛制，整套建模拆分为四个递进环节。第一步从离散淘汰结果反演连续的隐含观众得票率，第二步在 34 季历史数据上做跨赛制反事实推演，第三步用双通道标准化回归拆解评委与观众的评价分歧，第四步提出可落地的三层过滤赛制并完成历史回测与灵敏度检验。
 
+| 项目 | 赛事信息 |
+| :--- | :--- |
+| 赛事名称 | 2026 年美国大学生数学建模竞赛（MCM, Mathematical Contest in Modeling） |
+| 举办方 | 美国数学及其应用联合会（COMAP, Consortium for Mathematics and Its Applications） |
+| 赛事级别 | 国际级大学生学科竞赛 |
+| 赛题与奖项 | Problem C（Data With The Stars），获 Meritorious Winner（国际一等奖，2026 年 C 题共 13,185 支参赛队，M 奖及以上占比约 `8.5%`） |
+| 赛事官网 | [COMAP MCM/ICM 官方网站](https://www.comap.org/contests/mcm-icm) |
+| 赛题链接 | [2026 MCM 赛题总页](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/) · [2026 MCM Problem C 官方 PDF](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/2026_MCM_Problem_C.pdf) |
+
 ![CMETP 隐变量贝叶斯反演流程与模型框架，原论文 Figure 3](/images/mcm-2026-c/fig3_cmetp_architecture.png)
 
 ## 隐含观众投票的贝叶斯反演

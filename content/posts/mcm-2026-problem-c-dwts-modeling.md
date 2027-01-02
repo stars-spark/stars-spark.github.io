@@ -11,6 +11,15 @@ Problem C of the 2026 Mathematical Contest in Modeling (MCM), for which this wor
 
 We approached the problem as a four-stage quantitative pipeline: Bayesian inverse inference of latent fan vote shares from binary eliminations, counterfactual discrete-event simulation across historical rule sets, dual-channel standardized regression to isolate judge-versus-fan preference gaps, and a three-layer scoring redesign evaluated through historical backtesting and parameter perturbation tests.
 
+| Field | Details |
+| :--- | :--- |
+| Competition | 2026 Mathematical Contest in Modeling (MCM) |
+| Organizer | Consortium for Mathematics and Its Applications (COMAP) |
+| Competition Level | International Undergraduate Mathematical Modeling Competition |
+| Problem & Award | Problem C (*Data With The Stars*), Meritorious Winner (`8.5%` Meritorious or higher among 13,185 Problem C teams in 2026) |
+| Official Website | [COMAP MCM/ICM Official Portal](https://www.comap.org/contests/mcm-icm) |
+| Problem Links | [2026 MCM Problems Index](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/) · [2026 MCM Problem C Official PDF](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/2026_MCM_Problem_C.pdf) |
+
 ![CMETP Bayesian latent vote inversion pipeline and holistic architecture (Original Paper Figure 3)](/images/mcm-2026-c/fig3_cmetp_architecture.png)
 
 ## Latent Fan-Vote Inversion with CMETP

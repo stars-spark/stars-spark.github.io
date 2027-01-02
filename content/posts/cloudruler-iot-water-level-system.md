@@ -11,6 +11,15 @@ Unattended water-level monitoring across small rivers and irrigation channels fa
 
 To address these constraints, we built CloudRuler v1.4, an edge-cloud visual water-level telemetry and closed-loop control system that earned First Prize at both the East China Regional and National Finals of the 2026 National Undergraduate IoT Design Contest. The prototype keeps single-node hardware BOM within `2,000–3,000 RMB`, operates at an estimated `0.33 W` average duty-cycled power at 2-minute intervals, achieves `0.50 cm` mean absolute error (max `0.80 cm`, all within `±1 cm`) across four real reservoir gauge scenes, and demonstrates end-to-end dual-pump closed-loop water-level regulation with immutable visual evidence and command auditing.
 
+| Field | Details |
+| :--- | :--- |
+| Competition | 2026 (13th) National Undergraduate IoT Design Contest (全国大学生物联网设计竞赛) |
+| Organizer | China Computer Education Association of Higher Education (全国高等学校计算机教育研究会), organized by the National Contest Committee (initiated by the MOE Teaching Guidance Committee for Computer Science; secretariat hosted at Shanghai Jiao Tong University) |
+| Competition Level | National Tier-A Collegiate Discipline Competition (listed in the China Association of Higher Education National Collegiate Competition Directory) |
+| Track & Award | Fibocom (广和通) Enterprise Platform Track (L610 Cat.1 module), First Prize (East China Regional) & First Prize (National Finals) |
+| Official Website | [National Undergraduate IoT Design Contest Portal](https://iot.sjtu.edu.cn/) |
+| Track & Platform Links | [Official Contest Notices & Enterprise Tracks](https://iot.sjtu.edu.cn/) · [Partner Platform (Fibocom)](https://www.fibocom.com/) |
+
 ![Waterproof field enclosure with 12V battery and Fibocom L610 module alongside the tripod-mounted outdoor MaixCAM2 station](/images/cloudruler/hardware-prototype.jpg)
 
 ## Edge-Cloud Architecture and L610 Station Co-Processing

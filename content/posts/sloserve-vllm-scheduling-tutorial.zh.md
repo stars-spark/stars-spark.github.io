@@ -3,7 +3,7 @@ title: "在 vLLM 前实现外部准入与调度，从队列重排到长度截断
 date: 2026-12-20T20:00:00+08:00
 draft: false
 tags: ["llm-serving", "vllm", "scheduling", "systems"]
-cover: "/images/sloserve/clipping-tradeoff.png"
+cover: "/images/covers/sloserve.png"
 summary: "记录我在真实 vLLM 引擎前搭建外部调度与准入层 SLOServe 的过程，包括饱和点对比、老化阈值踩坑、长度预测审计，以及输出截断的延迟与吞吐实测。"
 ---
 

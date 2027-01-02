@@ -3,7 +3,7 @@ title: "Building an External Admission and Scheduling Layer in Front of vLLM"
 date: 2026-12-20T20:00:00+08:00
 draft: false
 tags: ["llm-serving", "vllm", "scheduling", "systems"]
-cover: "/images/sloserve/clipping-tradeoff.png"
+cover: "/images/covers/sloserve.png"
 summary: "Measured lessons from building SLOServe in front of a real vLLM server: saturation behavior, aging threshold pitfalls, length-estimation audits, and length-aware output clipping."
 ---
 

@@ -10,12 +10,12 @@
     <ul class="post-list">
       {{ range .Pages }}
         <li class="post-row">
-          <a class="post-row-link" href="{{ .RelPermalink }}">
+          <a class="post-row-link{{ if .Params.cover }} has-thumb{{ end }}" href="{{ .RelPermalink }}">
             <time class="post-row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
-            <div>
+            <div class="post-row-body">
               <h3 class="post-row-title">{{ .Title }}</h3>
               {{ with .Summary }}
-                <p class="post-row-summary">{{ . | plainify | truncate 130 }}</p>
+                <p class="post-row-summary">{{ . | plainify | truncate 120 }}</p>
               {{ end }}
               {{ with .Params.tags }}
                 <div class="tag-list">
@@ -23,7 +23,7 @@
                 </div>
               {{ end }}
             </div>
-            <span class="post-row-arrow" aria-hidden="true">→</span>
+            {{ partial "post-thumb.html" . }}
           </a>
         </li>
       {{ end }}

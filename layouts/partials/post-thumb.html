@@ -1,0 +1,14 @@
+{{- with .Params.cover -}}
+  {{- $cover := . -}}
+  {{- $darkCover := replaceRE `(\.[a-zA-Z0-9]+)$` "-dark$1" $cover -}}
+  <div class="post-row-thumb">
+    {{- if fileExists (printf "static%s" $darkCover) }}
+      <img class="img-theme-light" src="{{ $cover }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
+      <img class="img-theme-dark" src="{{ $darkCover }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
+    {{- else }}
+      <img src="{{ $cover }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
+    {{- end }}
+  </div>
+{{- else -}}
+  <span class="post-row-arrow" aria-hidden="true">→</span>
+{{- end -}}

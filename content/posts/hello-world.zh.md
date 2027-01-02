@@ -3,6 +3,7 @@ title: "Hello, World"
 date: 2027-01-01T10:40:00+08:00
 draft: false
 tags: ["notes"]
+cover: "/images/covers/hello-world.png"
 summary: "记录 LLM 推理系统、KV cache 存储搬运与底层排错笔记的小站起点。"
 ---
 

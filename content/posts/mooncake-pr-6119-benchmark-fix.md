@@ -3,6 +3,7 @@ title: "Fixing Multi-Threaded Throughput Accounting in Mooncake's Storage Benchm
 date: 2026-12-11T16:05:00+08:00
 draft: false
 tags: ["mooncake", "open-source", "storage", "benchmark", "cpp"]
+cover: "/images/covers/mooncake-pr-6119.png"
 summary: "Notes on kvcache-ai/Mooncake#6119: diagnosing why multi-threaded storage throughput fell with thread count, moving verification out of timed windows with a latch, and validating against fio."
 ---
 

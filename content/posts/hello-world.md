@@ -3,6 +3,7 @@ title: "Hello, World"
 date: 2027-01-01T10:40:00+08:00
 draft: false
 tags: ["notes"]
+cover: "/images/covers/hello-world.png"
 summary: "Start of a technical notebook on LLM inference systems, KV cache storage, and low-level debugging."
 ---
 

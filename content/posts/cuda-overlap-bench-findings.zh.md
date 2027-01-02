@@ -3,6 +3,7 @@ title: "GPU 计算与 PCIe 异步传输真的能免费重叠吗"
 date: 2027-01-02T14:15:00+08:00
 draft: false
 tags: ["cuda", "pcie", "kv-cache", "llm-inference", "gpu", "benchmark"]
+cover: "/images/covers/cuda-overlap-bench.png"
 summary: "使用 cuda-overlap-bench 在消费级 RTX 4080 Laptop 与数据中心 Tesla V100S 32GB 上实测 LLM 推理算子与 PCIe DMA、NVMe io_uring 的并发干扰，量化五类 CUDA 异步同步陷阱以及跨架构逐层预取掩盖边界。"
 ---
 

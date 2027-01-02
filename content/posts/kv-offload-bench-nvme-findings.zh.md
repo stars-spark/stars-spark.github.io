@@ -3,10 +3,10 @@ title: "大模型 KV 缓存落盘 NVMe 实测笔记：并发过载、小块坍�
 date: 2027-01-02T11:25:00+08:00
 draft: false
 tags: ["kv-cache", "nvme", "io-uring", "lmcache", "mooncake", "benchmark"]
-summary: "基于 kv-offload-bench v0.2.0 在 Samsung SSD 990 PRO 上的 O_DIRECT 实测，记录异步队列过载拐点、TP 与逐层卸载小块吞吐坍塌、上游 LMCache FSConnector 对照以及 Mooncake 线上轨迹回放数据。"
+summary: "基于 kv-offload-bench v0.3.0 在 Samsung SSD 990 PRO 与 RTX 4080 上的实测，记录异步队列过载拐点、TP 与逐层卸载小块吞吐坍塌、上游 LMCache 对照、mmap 缺页断崖以及锁页异步进显存全链路数据。"
 ---
 
-最近在参与几个开源 KV 缓存项目的存储层修复时，经常遇到一个麻烦。不同引擎自带的基准脚本口径各不相同，有的把多线程耗时加总当分母，有的在计时窗口里顺手算校验和，还有的没绕过页缓存直接测了内存拷贝。为了有一把统一、可复现的尺子，我写了一个轻量级的 C++20 工具 [kv-offload-bench](https://github.com/stars-spark/kv-offload-bench)，目前更新到了 `v0.2.0`，支持 `psync`、`libaio`、`io_uring` 和单块单文件对照后端，内置 Mooncake 线上对话轨迹回放、并发自动寻优、读盘与重算盈亏估算以及故障隔离审计。
+最近在参与几个开源 KV 缓存项目的存储层修复时，经常遇到一个麻烦。不同引擎自带的基准脚本口径各不相同，有的把多线程耗时加总当分母，有的在计时窗口里顺手算校验和，还有的没绕过页缓存直接测了内存拷贝。为了有一把统一、可复现的尺子，我写了一个轻量级的 C++20 工具 [kv-offload-bench](https://github.com/stars-spark/kv-offload-bench)，目前更新到了 `v0.3.0`，内置六种原生内核存储通路与六大开源生态适配器，支持多盘目录分片、可选 CUDA 进显存全链路实测、Mooncake 线上轨迹回放、并发自动寻优、读盘与重算盈亏估算以及故障隔离审计。
 
 在自己的 **Samsung SSD 990 PRO 1TB**（ext4 文件系统，Linux `7.0.0`，全程强制 `O_DIRECT` 冷读加窗口外全字节校验）上跑完几组实验后，有几个和直觉不太一样的现象值得记录下来。
 
@@ -47,6 +47,16 @@ summary: "基于 kv-offload-bench v0.2.0 在 Samsung SSD 990 PRO 上的 O_DIRECT
 第一，零外部依赖的 `per_file` 基线（5.59 / 2.09 / 1.21 GB/s）和真实上游 `LMCache FSConnector`（4.94 / 1.81 / 0.98 GB/s）走势高度一致，多出来的百分之十来损耗主要花在键名解析与线程池派发上。如果业务确实需要做 64 KiB 及以下粒度的逐层卸载，把零碎小块合并写进预分配文件或按多层打包，不换硬盘就能拿回三倍以上的有效带宽。
 
 第二，在 `conversation_trace.jsonl` 冷启动写多读少的阶段，异步预分配 `libaio` 跑到 **6.73 GB/s** 且读 P99 只有 **1.11 ms**，而每块独立建文件的 `per_file` 受 ext4 元数据与日志竞争拖累，跌到了 **2.52 GB/s**。
+
+## 进显存最后一公里与 `mmap` 缺页陷阱
+
+只测到主机内存还差最后一跳，真正推理时 KV 块必须跨过 PCIe 落进 GPU 显存。在 **Samsung SSD 990 PRO 1TB 搭配 RTX 4080 Laptop GPU** 上启用 `--sink` 端到端实测并在窗口外从显存回读逐字节核验后，两个工程细节直接决定最终有效速率。
+
+![端到端进显存全链路与六种内核后端光谱](/images/kv-offload-bench/gpu_h2d_and_spectrum.png)
+
+首先是锁页内存与双缓冲异步流水线。采用 `cudaHostAlloc` 分配锁页缓冲并配合多条 CUDA 流把 `io_uring` 读盘与 `cudaMemcpyAsync` 重叠后，256 KiB、DeepSeek-V3 MLA 1100 KiB 与 Llama-3-8B 2048 KiB 整块一路送进 GPU 显存的端到端带宽分别达到 **4.79 GB/s**、**5.70 GB/s** 和 **5.99 GB/s**。一旦忘了锁页改用普通分页内存做同步拷贝，端到端进显存速度直接腰斩到 **2.56 至 3.24 GB/s**，差距高达 **1.85 至 1.97 倍**。
+
+其次是很多开发者喜欢尝试的 `mmap` 映射方案。在 256 KiB 冷读压测下，四线程 `mmap` 的总吞吐跌到了 **0.85 GB/s**，只有同盘 `io_uring`（**6.66 GB/s**）与 `io_uring_sqpoll`（**6.60 GB/s**）的八分之一左右。更隐蔽的地方在于延迟分布，重复命中的热页把 `mmap` 的 P50 中位延迟拉低到 0.05 ms，而真正触发磁盘缺页中断的冷读把 P99 尾延迟甩到了 **3.74 ms**，只盯中位数的测试很容易被蒙蔽。
 
 ## 读盘到底能不能跑赢 GPU 重算
 

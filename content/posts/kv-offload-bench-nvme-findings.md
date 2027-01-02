@@ -3,10 +3,10 @@ title: "Why More Async Concurrency Can Slow Down LLM KV Cache Offloading on NVMe
 date: 2027-01-02T11:25:00+08:00
 draft: false
 tags: ["kv-cache", "nvme", "io-uring", "lmcache", "mooncake", "benchmark"]
-summary: "Real O_DIRECT measurements on a Samsung 990 PRO NVMe drive using kv-offload-bench v0.2.0: queue-depth oversubscription, TP/layer-wise small-chunk collapse, upstream LMCache FSConnector vs io_uring, and NVMe vs GPU prefill breakeven."
+summary: "Real O_DIRECT NVMe and RTX 4080 GPU VRAM measurements using kv-offload-bench v0.3.0: queue-depth oversubscription, TP/layer-wise small-chunk collapse, upstream LMCache FSConnector vs io_uring, mmap page-fault cliffs, and pinned vs pageable CUDA H2D pipelines."
 ---
 
-While contributing storage and benchmark fixes to open-source KV cache systems, I kept running into the same problem: every engine ships a slightly different microbenchmark, making it hard to separate genuine storage bottlenecks from measurement noise. To have a single reproducible ruler, I built [kv-offload-bench](https://github.com/stars-spark/kv-offload-bench) (`v0.2.0`) — a C++20 benchmark, Mooncake trace replayer, concurrency advisor, and correctness audit suite anchored against `fio`.
+While contributing storage and benchmark fixes to open-source KV cache systems, I kept running into the same problem: every engine ships a slightly different microbenchmark, making it hard to separate genuine storage bottlenecks from measurement noise. To have a single reproducible ruler, I built [kv-offload-bench](https://github.com/stars-spark/kv-offload-bench) (`v0.3.0`) — a C++20 benchmark, optional CUDA VRAM H2D pipeline, Mooncake trace replayer, concurrency advisor, and correctness audit suite anchored against `fio`, alongside zero-placeholder adapters for LMCache, Mooncake, Huawei UCM, NVIDIA NIXL, SGLang HiCache, and `llama.cpp`.
 
 Running it with strict `O_DIRECT` cold reads and out-of-window byte verification on a **Samsung SSD 990 PRO 1TB** (`ext4`, Linux `7.0.0`) turned up three counter-intuitive results that directly affect how serving teams configure KV offloading.
 
@@ -52,7 +52,16 @@ Two practical takeaways stand out:
 1. Our zero-dependency `per_file` backend tracks upstream `LMCache FSConnector` closely across all three sizes; the extra ~12–19% gap reflects key-to-filename parsing and worker-pool dispatch. For any serving team offloading layer-wise chunks (`≤ 64 KiB`), aggregating chunks into pre-allocated extents (or larger multi-layer tiles) yields a **3×+ bandwidth recovery** without changing hardware.
 2. During cold-start write-heavy segments of `conversation_trace.jsonl`, asynchronous pre-allocated `libaio` sustained **6.73 GB/s** (`1.11 ms` read P99), whereas `per_file` dropped to **2.52 GB/s** under ext4 file creation and metadata contention.
 
-## 4. When does NVMe offloading actually beat GPU recomputation?
+## 4. End-to-end `NVMe → GPU VRAM` and why `mmap` collapses on cold KV reads
+
+Measuring only `NVMe → Host DRAM` leaves out the final PCIe hop into GPU VRAM. Using `kv-offload-bench --sink` on a **Samsung SSD 990 PRO 1TB + NVIDIA RTX 4080 Laptop GPU** (with out-of-window `cudaMemcpyDeviceToHost` VRAM verification), two architectural choices dominate real serving bandwidth:
+
+![GPU VRAM Pipeline and 6-Backend Kernel Spectrum](/images/kv-offload-bench/gpu_h2d_and_spectrum.png)
+
+- **Pinned async double-buffering vs pageable staging**: overlapping `io_uring` `O_DIRECT` reads with `cudaHostAlloc` pinned staging pools and multi-stream `cudaMemcpyAsync` sustains **4.79 GB/s** (`256 KiB`), **5.70 GB/s** (`1100 KiB` DeepSeek-V3 MLA), and **5.99 GB/s** (`2048 KiB` Llama-3-8B) all the way into GPU VRAM. Using pageable host buffers cuts end-to-end GPU reload bandwidth nearly in half (**2.56–3.24 GB/s**, a **1.85×–1.97×** slowdown).
+- **`mmap` cold page faults**: at `256 KiB` cold random reads, `mmap` (`4T`) collapses to **0.85 GB/s** with a misleading bimodal latency profile (`0.05 ms` P50 on revisited warm pages vs `3.74 ms` P99 on cold major faults) — **7.8× slower** than `io_uring` (**6.66 GB/s**, `1.01 ms` P99) and `io_uring_sqpoll` (**6.60 GB/s**, `1.02 ms` P99).
+
+## 5. When does NVMe offloading actually beat GPU recomputation?
 
 Whether reading KV blocks from NVMe improves TTFT depends strongly on the ratio between active model FLOPs per token and KV bytes per token. Running `kv-offload-bench --breakeven` shows two contrasting regimes:
 

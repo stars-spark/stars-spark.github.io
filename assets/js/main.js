@@ -83,7 +83,7 @@
   // 3b. Homepage topic filter pills
   const filterBtns = Array.from(document.querySelectorAll('.topic-pill[data-filter]'));
   if (filterBtns.length > 0) {
-    const filterItems = Array.from(document.querySelectorAll('.featured-post[data-cats], .post-row[data-cats]'));
+    const filterItems = Array.from(document.querySelectorAll('.featured-post, .post-row'));
     filterBtns.forEach((btn) => {
       const cat = btn.dataset.filter;
       if (cat !== 'all') {

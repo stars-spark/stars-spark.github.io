@@ -58,7 +58,14 @@
           {{ end }}
         </div>
         <div class="featured-thumb">
-          <img src="{{ .Params.cover }}" alt="{{ .Title }}" loading="eager" />
+          {{- $cover := .Params.cover -}}
+          {{- $darkCover := replaceRE `(\.[a-zA-Z0-9]+)$` "-dark$1" $cover -}}
+          {{- if fileExists (printf "static%s" $darkCover) }}
+            <img class="img-theme-light" src="{{ $cover }}" alt="{{ .Title }}" loading="eager" />
+            <img class="img-theme-dark" src="{{ $darkCover }}" alt="{{ .Title }}" loading="eager" />
+          {{- else }}
+            <img src="{{ $cover }}" alt="{{ .Title }}" loading="eager" />
+          {{- end }}
         </div>
       </a>
     {{ end }}

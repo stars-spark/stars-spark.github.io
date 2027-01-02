@@ -1,10 +1,17 @@
 {{- $rawDest := .Destination -}}
 {{- $cleanDest := replaceRE `^(\.\./)*/?static/` "/" $rawDest -}}
 {{- $src := $cleanDest | safeURL -}}
+{{- $darkCandidate := replaceRE `(\.[a-zA-Z0-9]+)$` "-dark$1" $cleanDest -}}
+{{- $hasDark := fileExists (printf "static%s" $darkCandidate) -}}
 {{- $alt := .Text -}}
 {{- $caption := .Title | default .Text -}}
 <figure>
-  <img src="{{ $src }}" alt="{{ $alt }}" loading="lazy" decoding="async" />
+  {{- if $hasDark }}
+    <img class="img-theme-light" src="{{ $src }}" alt="{{ $alt }}" loading="lazy" decoding="async" />
+    <img class="img-theme-dark" src="{{ $darkCandidate | safeURL }}" alt="{{ $alt }}" loading="lazy" decoding="async" />
+  {{- else }}
+    <img src="{{ $src }}" alt="{{ $alt }}" loading="lazy" decoding="async" />
+  {{- end }}
   {{- with $caption }}
     <figcaption>{{ . }}</figcaption>
   {{- end }}

@@ -842,6 +842,24 @@ a.tag-chip:hover {
   cursor: zoom-in;
 }
 
+.prose figure img.img-theme-dark,
+.featured-thumb img.img-theme-dark,
+img.img-theme-dark {
+  display: none;
+}
+
+[data-theme="dark"] .prose figure img.img-theme-light,
+[data-theme="dark"] .featured-thumb img.img-theme-light,
+[data-theme="dark"] img.img-theme-light {
+  display: none;
+}
+
+[data-theme="dark"] .prose figure img.img-theme-dark,
+[data-theme="dark"] .featured-thumb img.img-theme-dark,
+[data-theme="dark"] img.img-theme-dark {
+  display: block;
+}
+
 .prose figcaption {
   margin-top: 10px;
   font-size: 13px;

@@ -17,6 +17,9 @@ $$\Omega = \frac{t_c + t_x - t_{\text{joint}}}{\min(t_c, t_x)}$$
 
 本文对照两套物理 PCIe 理论上限一致的硬件平台，单向原始带宽均为 `15.75 GB/s`、TLP 有效负载上限均约 `13.78 GB/s`。一台是消费级 NVIDIA GeForce RTX 4080 Laptop GPU，采用 Ada SM 8.9 架构、192-bit GDDR6X 显存、48 MiB L2 缓存、2 个独立 Copy Engine，主板物理协商在 PCIe Gen4 x8，搭配单块 Samsung SSD 990 PRO NVMe。另一台是数据中心 NVIDIA Tesla V100S PCIe 32GB，采用 Volta SM 7.0 架构、4096-bit HBM2 显存、6 MiB L2 缓存、7 个独立 Copy Engine，跑满 PCIe Gen3 x16。
 
+> [!SUMMARY]
+> `gemm-fp16` 与单向 PCIe DMA 可近零干扰重叠（$\Omega \approx 1.00$），但显存带宽受限的 `paged-attn` 在全双工 `21.5 GB/s` KV 收发下有效带宽下降 `25.7%`、DMA P99 尾延迟膨胀 `2.77×`（L2 驻留负载达 `3.97×`）；`16 KiB` 细碎切片并发 H2D 保持率跌至 `60.7%`，合并至 `≥ 1 MiB` 才恢复 `96.9%–99.1%`。五类常见异步陷阱（可分页内存、默认流、热路径 `cudaMalloc` 等）造成的退化往往超过总线硬件争用本身。
+
 ## 计算类型决定干扰是否显形
 
 在 RTX 4080 Laptop 上以 `2 MiB` 块大小跑完四类 LLM 典型计算负载与四种并发传输模式的 4×4 矩阵，可以看到不同算子对 DMA 的反应差异很大。

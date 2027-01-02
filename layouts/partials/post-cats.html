@@ -1,0 +1,14 @@
+{{- $cats := slice -}}
+{{- $tags := .Params.tags | default slice -}}
+{{- $sysTags := slice "kv-cache" "nvme" "io-uring" "cuda" "pcie" "llm-inference" "vllm" "mooncake" "benchmark" "scheduling" "gpu" "lmcache" -}}
+{{- $visTags := slice "computer-vision" "sam3" "yolo" "edge-ai" "watershed" "maixcam2" "auto-labeling" "distillation" "image-processing" -}}
+{{- $cmpTags := slice "mcm" "iot" "mathematical-modeling" "bayesian-inference" "mechanism-design" -}}
+{{- $hwTags := slice "hardware" "maker" "esp32" "jetson-nano" "coilgun" "robotics" "embedded" "high-voltage" -}}
+{{- range $tags -}}
+  {{- $t := lower . -}}
+  {{- if in $sysTags $t -}}{{- $cats = $cats | append "systems" -}}{{- end -}}
+  {{- if in $visTags $t -}}{{- $cats = $cats | append "vision" -}}{{- end -}}
+  {{- if in $cmpTags $t -}}{{- $cats = $cats | append "competitions" -}}{{- end -}}
+  {{- if in $hwTags $t -}}{{- $cats = $cats | append "hardware" -}}{{- end -}}
+{{- end -}}
+{{- delimit ($cats | uniq) " " -}}

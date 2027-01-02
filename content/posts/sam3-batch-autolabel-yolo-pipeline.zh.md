@@ -11,6 +11,9 @@ summary: "介绍基于 facebook/sam3 的本地批量预标注与复核工作台�
 
 本文整理自开源仓库 [steel-ball-yolo-edge-benchmark](https://github.com/stars-spark/steel-ball-yolo-edge-benchmark)，记录板端部署之前的数据标注与训练闭环。方案利用 `facebook/sam3` 的概念分割能力在本地批量生成候选框，经人工复核后写入 YOLO 标签，再结合源图隔离的增量数据集构建与两阶段微调完成模型迭代。
 
+> [!SUMMARY]
+> 以 `.cache/*.auto.json` 隔离自动候选与人工真值，用 `metal ball` 提示词配合几何包含抑制滤除镜面嵌套反光框；经 `d05–d12` 源图防泄漏增量迭代，YOLO11n 原型在 150 轮达到 `Precision 0.9860`、`Recall 0.8933`、`mAP@0.50 0.9084`（`mAP@0.50:0.95 0.8577`），INT8 量化部署至 MaixCAM2 实测 `46.5 FPS`。
+
 ![真实赛场环境下的多颗镜面钢珠检测效果](/images/sam3-yolo/demo.jpg)
 
 ## 流程结构与数据边界

@@ -11,6 +11,9 @@ summary: "使用 kv-offload-bench v0.3.0 在 Samsung SSD 990 PRO 与 RTX 4080 �
 
 本文记录在单块 Samsung SSD 990 PRO 1TB 固态硬盘与 NVIDIA RTX 4080 Laptop GPU 上的实测数据。系统环境为 Linux `7.0.0` 内核、ext4 文件系统、GCC `15.2` 与 CUDA `13.1`，所有测试均通过窗口外字节校验且无错位。
 
+> [!SUMMARY]
+> 单块 PCIe Gen4 NVMe 上 `1T × io_depth=16` 即可打满 `6.68 GB/s`（P99 `1.0 ms`），扩至 4 线程反降至 `5.04 GB/s`；当 TP 切分或逐层卸载把块粒度压到 `64 KiB` 及以下，单块独立文件模式（含上游 LMCache `FSConnector`）因元数据锁降至预分配 `io_uring` 的约三分之一（`1.81` vs `5.86 GB/s`），主机端合并块至 `≥ 1 MiB` 可挽回三倍以上带宽。
+
 ## 异步队列深度与线程数过载
 
 配置异步存储引擎时，工程上常倾向于增加工作线程并拉高队列深度。在单块消费级 PCIe Gen4 NVMe 硬盘上，这种做法会同时降低总带宽并拉长尾延迟。

@@ -11,6 +11,9 @@ Storage microbenchmarks bundled with open-source KV cache systems rarely share a
 
 All numbers below were measured on a single Samsung SSD 990 PRO 1TB NVMe drive and an NVIDIA RTX 4080 Laptop GPU under Linux `7.0.0`, `ext4`, GCC `15.2`, and CUDA `13.1`, with zero verification mismatches.
 
+> [!SUMMARY]
+> On a single PCIe Gen4 NVMe drive, `1T × io_depth=16` already saturates `6.68 GB/s` at `1.0 ms` P99, whereas scaling to 4 threads drops aggregate throughput to `5.04 GB/s`. At `64 KiB` and below under TP/layer-wise slicing, one-file-per-chunk layouts (including upstream LMCache `FSConnector`) lose ~2/3 of drive bandwidth to filesystem metadata (`1.81` vs. `5.86 GB/s` pre-allocated `io_uring`). Coalescing chunks to pre-allocated extents recovers over `3×` bandwidth.
+
 ## 1. Queue-depth oversubscription on single-drive NVMe
 
 Increasing worker threads and queue depth together often degrades both aggregate bandwidth and tail latency on a single consumer PCIe Gen4 drive.

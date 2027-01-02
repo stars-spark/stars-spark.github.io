@@ -11,6 +11,9 @@ Counting rice grains via thresholding and connected-component labeling works rel
 
 This post summarizes the experiments from [asw-spc-rice-counting](https://github.com/stars-spark/asw-spc-rice-counting), comparing two distinct pipelines across three datasets. The first is ASW-SPC, a zero-parameter geometric pipeline that estimates single-grain scale directly from each input image and combines adaptive h-maxima marker watershed with shape-prior correction. The second uses zero-shot Meta SAM 3 to generate point-level pseudo-labels and distills a 270K-parameter (`1 MB`) density-map U-Net. Both are evaluated against five classical baselines and zero-shot SAM 3 in accuracy, robustness, and runtime footprint.
 
+> [!SUMMARY]
+> Zero-parameter ASW-SPC achieves `2.75 / 0.25 / 0.50` grain MAE across D1/D2/D3 and cuts `80%` touching error by `44×` over connected components (`0.88` vs. `38.88` grains). Zero-shot SAM 3 is highly prompt-sensitive (failing to `72.15` MAE on naive prompts), while the distilled `266K`-parameter (`1.04 MB`) density U-Net reaches `0.68` MAE on the shared test split at `2–25 ms` per GPU image (`8–100×` faster than SAM 3).
+
 ## Geometric Pipeline (ASW-SPC) in Five Stages
 
 Classical segmentation baselines typically fail across datasets because they rely on fixed pixel thresholds. When camera distance, image resolution, or reference objects change, fixed constants break down. ASW-SPC expresses every decision rule in units of per-image self-calibrated grain scale across five stages.

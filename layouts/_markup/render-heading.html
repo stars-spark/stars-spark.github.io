@@ -1,0 +1,6 @@
+<h{{ .Level }} id="{{ .Anchor | safeURL }}">
+  {{- .Text | safeHTML -}}
+  {{- if and (ge .Level 2) (le .Level 3) -}}
+    <a class="heading-anchor" href="#{{ .Anchor | safeURL }}" aria-label="Link to section">#</a>
+  {{- end -}}
+</h{{ .Level }}>

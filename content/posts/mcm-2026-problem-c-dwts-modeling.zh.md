@@ -7,7 +7,10 @@ cover: "/images/mcm-2026-c/fig9_evaluative_rift.png"
 summary: "记录 2026 年 MCM C 题 Meritorious Winner 建模方案，以约束最大熵与对数空间时间先验反演 34 季未公开观众投票，量化评委与观众的双通道评价分歧，并设计三层安全网赛制拦截低分高票异常。"
 ---
 
-2026 年美国大学生数学建模竞赛 C 题围绕真人秀《与星共舞》长达 34 季的真实赛程数据展开，本项目最终获 Meritorious Winner。题目直指选秀类节目的核心规则张力。评委打分公开透明，观众投票从未对外披露，节目组却需要将二者合并决定每周淘汰人选。赛程中反复出现专业分排名靠前却提前出局，或舞蹈评分垫底却凭借粉丝票一路晋级甚至夺冠的争议案例。
+2026 年美国大学生数学建模竞赛 C 题围绕真人秀《与星共舞》长达 34 季的真实赛程数据展开，我作为队长带队参赛，最终获 Meritorious Winner。题目直指选秀类节目的核心规则张力。评委打分公开透明，观众投票从未对外披露，节目组却需要将二者合并决定每周淘汰人选。赛程中反复出现专业分排名靠前却提前出局，或舞蹈评分垫底却凭借粉丝票一路晋级甚至夺冠的争议案例。
+
+> [!SUMMARY]
+> 以带时间先验的约束最大熵 MCMC 反演 34 季未公开观众得票，引入倒数两名记录校准后一致性升至 `0.812`；跨赛制仿真显示排名制与百分比制在约 `15%` 周次淘汰结果分叉；双通道回归量化了评委年龄惩罚（`-0.30 SD / 10 年`）与舞伴效应分化（Derek Hough `+0.82`）；三层安全网赛制 TTSN 在回测中成功拦截第 27 季 Bobby Bones 夺冠异常。
 
 围绕这套不完全信息赛制，整套建模拆分为四个递进环节。第一步从离散淘汰结果反演连续的隐含观众得票率，第二步在 34 季历史数据上做跨赛制反事实推演，第三步用双通道标准化回归拆解评委与观众的评价分歧，第四步提出可落地的三层过滤赛制并完成历史回测与灵敏度检验。
 
@@ -16,7 +19,7 @@ summary: "记录 2026 年 MCM C 题 Meritorious Winner 建模方案，以约束�
 | 赛事名称 | 2026 年美国大学生数学建模竞赛（MCM, Mathematical Contest in Modeling） |
 | 举办方 | 美国数学及其应用联合会（COMAP, Consortium for Mathematics and Its Applications） |
 | 赛事级别 | 国际级大学生学科竞赛 |
-| 赛题与奖项 | Problem C（Data With The Stars），获 Meritorious Winner（国际一等奖，2026 年 C 题共 13,185 支参赛队，M 奖及以上占比约 `8.5%`） |
+| 角色与奖项 | 队长；Problem C（Data With The Stars），获 Meritorious Winner（国际一等奖，2026 年 C 题共 13,185 支参赛队，M 奖及以上占比约 `8.5%`） |
 | 赛事官网 | [COMAP MCM/ICM 官方网站](https://www.comap.org/contests/mcm-icm) |
 | 赛题链接 | [2026 MCM 赛题总页](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/) · [2026 MCM Problem C 官方 PDF](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/2026_MCM_Problem_C.pdf) |
 

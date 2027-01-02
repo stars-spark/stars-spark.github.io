@@ -43,13 +43,23 @@
     update();
   }
 
-  // 3. Code block copy buttons
+  // 3. Code block language badge & copy buttons
   document.querySelectorAll('.prose pre').forEach((pre) => {
     const parent = pre.parentElement;
     const wrap = document.createElement('div');
     wrap.className = 'code-wrap';
     parent.insertBefore(wrap, pre);
     wrap.appendChild(pre);
+
+    const codeEl = pre.querySelector('code');
+    const langMatch = codeEl && (codeEl.className || '').match(/language-([a-z0-9_+-]+)/i);
+    if (langMatch && langMatch[1] && langMatch[1] !== 'fallback') {
+      const badge = document.createElement('span');
+      badge.className = 'code-lang';
+      badge.textContent = langMatch[1].toLowerCase();
+      wrap.appendChild(badge);
+      wrap.classList.add('has-lang');
+    }
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -69,6 +79,35 @@
     });
     wrap.appendChild(btn);
   });
+
+  // 3b. Homepage topic filter pills
+  const filterBtns = Array.from(document.querySelectorAll('.topic-pill[data-filter]'));
+  if (filterBtns.length > 0) {
+    const filterItems = Array.from(document.querySelectorAll('.featured-post[data-cats], .post-row[data-cats]'));
+    filterBtns.forEach((btn) => {
+      const cat = btn.dataset.filter;
+      if (cat !== 'all') {
+        const count = filterItems.filter((el) => (el.dataset.cats || '').split(/\s+/).includes(cat)).length;
+        const span = document.createElement('span');
+        span.className = 'pill-count';
+        span.textContent = String(count);
+        btn.appendChild(document.createTextNode(' '));
+        btn.appendChild(span);
+      }
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        filterItems.forEach((el) => {
+          const cats = (el.dataset.cats || '').split(/\s+/);
+          const visible = cat === 'all' || cats.includes(cat);
+          el.hidden = !visible;
+        });
+      });
+    });
+  }
 
   // 4. Native <dialog> Image Lightbox
   const lightbox = document.getElementById('lightbox-dialog');
@@ -155,8 +194,35 @@
   };
 
   if (searchOpen) searchOpen.addEventListener('click', openSearch);
+  let selectedIdx = -1;
+  const updateSelected = () => {
+    const links = Array.from(searchResults ? searchResults.querySelectorAll('.search-result-link') : []);
+    links.forEach((a, idx) => a.classList.toggle('is-selected', idx === selectedIdx));
+    if (selectedIdx >= 0 && links[selectedIdx]) {
+      links[selectedIdx].scrollIntoView({ block: 'nearest' });
+    }
+  };
   if (searchInput) {
-    searchInput.addEventListener('input', () => renderResults(searchInput.value));
+    searchInput.addEventListener('input', () => {
+      selectedIdx = -1;
+      renderResults(searchInput.value);
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      const links = Array.from(searchResults ? searchResults.querySelectorAll('.search-result-link') : []);
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+        updateSelected();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + links.length) % links.length;
+        updateSelected();
+      } else if (e.key === 'Enter' && selectedIdx >= 0 && links[selectedIdx]) {
+        e.preventDefault();
+        window.location.href = links[selectedIdx].getAttribute('href');
+      }
+    });
   }
   if (searchDialog) {
     searchDialog.addEventListener('click', (e) => {

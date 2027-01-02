@@ -19,6 +19,9 @@ All measurements below compare two GPUs with the **exact same `15.75 GB/s` raw u
 - **NVIDIA GeForce RTX 4080 Laptop GPU**: Ada SM 8.9, 192-bit GDDR6X (`432 GB/s` peak), 48 MiB L2 cache, 2 Copy Engines, active **PCIe Gen4 x8** (hardware max x16), paired with a Samsung SSD 990 PRO NVMe drive.
 - **NVIDIA Tesla V100S PCIe 32GB**: Volta SM 7.0, 4096-bit HBM2 (`1,134 GB/s` peak), 6 MiB L2 cache, 7 Copy Engines, full **PCIe Gen3 x16**.
 
+> [!SUMMARY]
+> Compute-bound `gemm-fp16` overlaps nearly for free with unidirectional DMA ($\Omega \approx 1.00$), but bandwidth-bound `paged-attn` loses `25.7%` effective throughput under `21.5 GB/s` full-duplex KV traffic while Copy-Engine P99 tail latency inflates `2.77×` (`3.97×` under L2-resident loads). Fine-grained `16 KiB` H2D transfers drop to `60.7%` retention under active decode until coalesced to `≥ 1 MiB` (`96.9%–99.1%`), and five silent CUDA API traps routinely cost more than bus contention itself.
+
 ## 1. Compute archetype determines when PCIe contention bites
 
 Running the 4×4 matrix of LLM compute archetypes against four transfer modes at `2 MiB` chunks on the RTX 4080 Laptop immediately separates compute-bound prefill from bandwidth-bound decode.

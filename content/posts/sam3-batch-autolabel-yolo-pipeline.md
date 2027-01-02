@@ -11,6 +11,9 @@ In edge object detection, dataset annotation and domain adaptation usually domin
 
 This article documents the annotation and training workflow from [steel-ball-yolo-edge-benchmark](https://github.com/stars-spark/steel-ball-yolo-edge-benchmark). The pipeline uses `facebook/sam3` to batch-generate candidate bounding boxes locally, routes them through a browser verification tool to produce confirmed YOLO labels, and feeds source-isolated dataset revisions (`d05–d12`) into two-stage YOLO11 and YOLO26 training.
 
+> [!SUMMARY]
+> Isolating automated proposals in `.cache/*.auto.json`, selecting the `metal ball` prompt via holdout sweep, and suppressing nested specular reflection boxes feeds source-isolated dataset revisions (`d05–d12`). The 150-epoch YOLO11n prototype reaches `0.9860` precision, `0.8933` recall, `0.9084 mAP@0.50` (`0.8577 mAP@0.50:0.95`), and sustains `46.5 FPS` after INT8 compilation on MaixCAM2.
+
 ![Multi-target mirror steel-ball detection on a real competition track](/images/sam3-yolo/demo.jpg)
 
 ## Pipeline Structure and Label Boundaries

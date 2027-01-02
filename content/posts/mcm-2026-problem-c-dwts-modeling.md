@@ -7,7 +7,10 @@ cover: "/images/mcm-2026-c/fig9_evaluative_rift.png"
 summary: "Summary of our 2026 MCM Problem C Meritorious Winner solution: inverting unobserved fan vote shares across 34 seasons of Dancing with the Stars via Constrained Maximum Entropy MCMC, quantifying the judge-fan evaluative rift, and validating a Tri-Tiered Safety Net scoring format."
 ---
 
-Problem C of the 2026 Mathematical Contest in Modeling (MCM), for which this work earned a Meritorious Winner award, investigates 34 seasons of *Dancing with the Stars* (DWTS). The competition hinges on an asymmetric information mechanism: weekly judge scores are public, fan votes are never disclosed, and both inputs jointly decide who goes home. Across three decades of broadcasts, that structure has repeatedly produced polar outcomes, from top-scoring dancers exiting early to low-scoring celebrities riding fan enthusiasm all the way to the finale.
+Problem C of the 2026 Mathematical Contest in Modeling (MCM), where I served as Team Leader and earned a Meritorious Winner award, investigates 34 seasons of *Dancing with the Stars* (DWTS). The competition hinges on an asymmetric information mechanism: weekly judge scores are public, fan votes are never disclosed, and both inputs jointly decide who goes home. Across three decades of broadcasts, that structure has repeatedly produced polar outcomes, from top-scoring dancers exiting early to low-scoring celebrities riding fan enthusiasm all the way to the finale.
+
+> [!SUMMARY]
+> Constrained Maximum Entropy MCMC with temporal priors reconstructs unobserved fan vote shares across 34 seasons (`0.812` calibrated trajectory consistency); counterfactual simulation shows Ranking vs. Percentage rules diverge in `~15%` of weeks; dual-channel regression quantifies a `-0.30 SD/decade` judge age penalty vs. a `+0.82 SD` Derek Hough technical premium; the Tri-Tiered Safety Net (TTSN) intercepts low-score outliers such as S27 Bobby Bones before the title.
 
 We approached the problem as a four-stage quantitative pipeline: Bayesian inverse inference of latent fan vote shares from binary eliminations, counterfactual discrete-event simulation across historical rule sets, dual-channel standardized regression to isolate judge-versus-fan preference gaps, and a three-layer scoring redesign evaluated through historical backtesting and parameter perturbation tests.
 
@@ -16,7 +19,7 @@ We approached the problem as a four-stage quantitative pipeline: Bayesian invers
 | Competition | 2026 Mathematical Contest in Modeling (MCM) |
 | Organizer | Consortium for Mathematics and Its Applications (COMAP) |
 | Competition Level | International Undergraduate Mathematical Modeling Competition |
-| Problem & Award | Problem C (*Data With The Stars*), Meritorious Winner (`8.5%` Meritorious or higher among 13,185 Problem C teams in 2026) |
+| Role & Award | Team Leader; Problem C (*Data With The Stars*), Meritorious Winner (`8.5%` Meritorious or higher among 13,185 Problem C teams in 2026) |
 | Official Website | [COMAP MCM/ICM Official Portal](https://www.comap.org/contests/mcm-icm) |
 | Problem Links | [2026 MCM Problems Index](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/) · [2026 MCM Problem C Official PDF](https://www.contest.comap.com/undergraduate/contests/mcm/contests/2026/problems/2026_MCM_Problem_C.pdf) |
 

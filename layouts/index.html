@@ -30,6 +30,48 @@
   </div>
 </section>
 
+<section class="section-block projects-section">
+  <div class="section-head">
+    <h2 class="section-title">{{ i18n "projects_heading" }}</h2>
+    <a class="section-all" href="{{ "about/" | relLangURL }}">{{ i18n "nav_about" }} →</a>
+  </div>
+  {{- $isZh := eq site.Language.Lang "zh" -}}
+  <div class="project-grid">
+    <a class="project-card" href="{{ "posts/kv-offload-bench-nvme-findings/" | relLangURL }}">
+      <div class="project-card-top">
+        <span class="project-name">kv-offload-bench</span>
+        <span class="project-role">{{ i18n "role_solo" }}</span>
+      </div>
+      <p class="project-desc">{{ if $isZh }}C++20 / CUDA KV 缓存 NVMe-to-VRAM 基准与审计套件，含 6 种原生 I/O 后端与 7 套外部引擎适配器。{{ else }}C++20/CUDA NVMe-to-VRAM KV cache benchmark & audit suite with 6 kernel backends and 7 ecosystem adapters.{{ end }}</p>
+      <span class="project-meta">C++20 · io_uring · O_DIRECT · CUDA</span>
+    </a>
+    <a class="project-card" href="{{ "posts/cuda-overlap-bench-findings/" | relLangURL }}">
+      <div class="project-card-top">
+        <span class="project-name">cuda-overlap-bench</span>
+        <span class="project-role">{{ i18n "role_solo" }}</span>
+      </div>
+      <p class="project-desc">{{ if $isZh }}稳态钳位法测量 GPU 计算 × PCIe DMA × NVMe 并发干扰，自动审计五类 CUDA 异步同步陷阱。{{ else }}Clamped steady-state profiler measuring GPU Compute × PCIe DMA × NVMe contention and 5 async CUDA traps.{{ end }}</p>
+      <span class="project-meta">CUDA · PCIe · RTX 4080 / V100S</span>
+    </a>
+    <a class="project-card" href="{{ "posts/touching-rice-grain-counting/" | relLangURL }}">
+      <div class="project-card-top">
+        <span class="project-name">asw-spc-rice-counting</span>
+        <span class="project-role">{{ i18n "role_solo" }}</span>
+      </div>
+      <p class="project-desc">{{ if $isZh }}零可学习参数尺度自标定分水岭与 SAM 3 伪标签蒸馏 27 万参数 U-Net，80% 重粘连误差降 44 倍。{{ else }}Zero-parameter scale-calibrated watershed vs. 270K-param SAM 3 distilled U-Net, cutting heavy-touching MAE by 44×.{{ end }}</p>
+      <span class="project-meta">Python · OpenCV · PyTorch · SAM 3</span>
+    </a>
+    <a class="project-card" href="{{ "posts/cloudruler-iot-water-level-system/" | relLangURL }}">
+      <div class="project-card-top">
+        <span class="project-name">{{ if $isZh }}CloudRuler & 2026 美赛{{ else }}CloudRuler & 2026 MCM{{ end }}</span>
+        <span class="project-role is-lead">{{ i18n "role_lead" }}</span>
+      </div>
+      <p class="project-desc">{{ if $isZh }}带队获全国大学生物联网设计竞赛国赛一等奖（云边水位闭环系统）与 2026 MCM C 题 M 奖（贝叶斯反演）。{{ else }}Led teams to National First Prize (IoT Design Contest, edge-cloud water-level control) & 2026 MCM Problem C Meritorious Winner.{{ end }}</p>
+      <span class="project-meta">{{ if $isZh }}国家级 A 类一等 · 国际 M 奖{{ else }}National 1st Prize · MCM Meritorious{{ end }}</span>
+    </a>
+  </div>
+</section>
+
 {{ $posts := where site.RegularPages "Section" "posts" }}
 <section class="section-block">
   <div class="section-head">
@@ -37,11 +79,20 @@
     <a class="section-all" href="{{ "posts/" | relLangURL }}">{{ i18n "archive" }} ({{ len $posts }}) →</a>
   </div>
 
+  <div class="topic-filters" role="tablist" aria-label="Filter posts by topic">
+    <button type="button" class="topic-pill is-active" data-filter="all" role="tab" aria-selected="true">{{ i18n "filter_all" }} <span class="pill-count">{{ len $posts }}</span></button>
+    <button type="button" class="topic-pill" data-filter="systems" role="tab" aria-selected="false">{{ i18n "filter_systems" }}</button>
+    <button type="button" class="topic-pill" data-filter="vision" role="tab" aria-selected="false">{{ i18n "filter_vision" }}</button>
+    <button type="button" class="topic-pill" data-filter="competitions" role="tab" aria-selected="false">{{ i18n "filter_competitions" }}</button>
+    <button type="button" class="topic-pill" data-filter="hardware" role="tab" aria-selected="false">{{ i18n "filter_hardware" }}</button>
+  </div>
+
   {{ $featured := false }}
   {{ range first 1 $posts }}
     {{ if .Params.cover }}
       {{ $featured = true }}
-      <a class="featured-post" href="{{ .RelPermalink }}">
+      {{- $fcats := trim (partial "post-cats.html" .) " \n\r\t" -}}
+      <a class="featured-post" href="{{ .RelPermalink }}" data-cats="{{ $fcats }}">
         <div>
           <div class="featured-meta">
             <span class="featured-dot" aria-hidden="true"></span>
@@ -77,8 +128,9 @@
   <ul class="post-list">
     {{ $rest := $posts }}
     {{ if $featured }}{{ $rest = after 1 $posts }}{{ end }}
-    {{ range first 12 $rest }}
-      <li class="post-row">
+    {{ range $rest }}
+      {{- $cats := trim (partial "post-cats.html" .) " \n\r\t" -}}
+      <li class="post-row" data-cats="{{ $cats }}">
         <a class="post-row-link{{ if .Params.cover }} has-thumb{{ end }}" href="{{ .RelPermalink }}">
           <time class="post-row-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
           <div class="post-row-body">

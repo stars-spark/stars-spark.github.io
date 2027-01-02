@@ -27,6 +27,13 @@
       {{ end }}
     </header>
 
+    {{ if $hasToc }}
+      <details class="toc-mobile">
+        <summary>{{ i18n "toc_mobile_label" }}</summary>
+        {{ .TableOfContents }}
+      </details>
+    {{ end }}
+
     <div class="prose">
       {{ .Content }}
     </div>
@@ -37,6 +44,21 @@
         <a href="{{ i18n "license_url" }}" target="_blank" rel="license noopener">{{ i18n "license_name" }}</a>
         {{ i18n "license_suffix" }}
       </p>
+
+      {{ $related := site.RegularPages.Related . | first 3 }}
+      {{ with $related }}
+        <section class="related-posts" aria-label="{{ i18n "related_heading" }}">
+          <h2 class="related-heading">{{ i18n "related_heading" }}</h2>
+          <div class="related-grid">
+            {{ range . }}
+              <a class="related-card" href="{{ .RelPermalink }}">
+                <time class="related-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+                <span class="related-title">{{ .Title }}</span>
+              </a>
+            {{ end }}
+          </div>
+        </section>
+      {{ end }}
 
       <nav class="post-pager" aria-label="Post navigation">
         <div>

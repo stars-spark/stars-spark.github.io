@@ -9,14 +9,17 @@ summary: "Engineering breakdown of CloudRuler v1.4, a National First Prize IoT s
 
 Unattended water-level monitoring across small rivers and irrigation channels faces tight power, cost, and maintenance constraints. Commercial video water-level stations typically cost `18,000–40,000 RMB` per site and draw `30–35 W` even at hourly sampling intervals, while contact-based float and pressure sensors suffer from silt and floating debris.
 
-To address these constraints, we built CloudRuler v1.4, an edge-cloud visual water-level telemetry and closed-loop control system that earned First Prize at both the East China Regional and National Finals of the 2026 National Undergraduate IoT Design Contest. The prototype keeps single-node hardware BOM within `2,000–3,000 RMB`, operates at an estimated `0.33 W` average duty-cycled power at 2-minute intervals, achieves `0.50 cm` mean absolute error (max `0.80 cm`, all within `±1 cm`) across four real reservoir gauge scenes, and demonstrates end-to-end dual-pump closed-loop water-level regulation with immutable visual evidence and command auditing.
+To address these constraints, I led our team as Team Leader to build CloudRuler v1.4, an edge-cloud visual water-level telemetry and closed-loop control system that earned First Prize at both the East China Regional and National Finals of the 2026 National Undergraduate IoT Design Contest.
+
+> [!SUMMARY]
+> Hardware BOM stays within `2,000–3,000 RMB` (~1/10th of commercial video stations) at an estimated `0.33 W` duty-cycled average power (2-minute interval); MaixCAM2 INT8 YOLO11s-seg runs at `27 FPS`, achieving `0.50 cm` MAE (`0.80 cm` max) across four real reservoir gauges alongside a five-layer safety-interlocked dual-pump closed loop and 3,300+ immutable evidence frames.
 
 | Field | Details |
 | :--- | :--- |
 | Competition | 2026 (13th) National Undergraduate IoT Design Contest (全国大学生物联网设计竞赛) |
 | Organizer | China Computer Education Association of Higher Education (全国高等学校计算机教育研究会), organized by the National Contest Committee (initiated by the MOE Teaching Guidance Committee for Computer Science; secretariat hosted at Shanghai Jiao Tong University) |
 | Competition Level | National Tier-A Collegiate Discipline Competition (listed in the China Association of Higher Education National Collegiate Competition Directory) |
-| Track & Award | Fibocom (广和通) Enterprise Platform Track (L610 Cat.1 module), First Prize (East China Regional) & First Prize (National Finals) |
+| Role & Award | Team Leader; Fibocom (广和通) Enterprise Platform Track (L610 Cat.1 module), First Prize (East China Regional) & First Prize (National Finals) |
 | Official Website | [National Undergraduate IoT Design Contest Portal](https://iot.sjtu.edu.cn/) |
 | Track & Platform Links | [Official Contest Notices & Enterprise Tracks](https://iot.sjtu.edu.cn/) · [Partner Platform (Fibocom)](https://www.fibocom.com/) |
 

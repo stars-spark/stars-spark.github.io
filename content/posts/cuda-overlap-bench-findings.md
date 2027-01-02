@@ -3,7 +3,7 @@ title: "Does Async PCIe Transfer Actually Overlap for Free with LLM GPU Compute?
 date: 2027-01-02T14:15:00+08:00
 draft: false
 tags: ["cuda", "pcie", "kv-cache", "llm-inference", "gpu", "benchmark"]
-cover: "/images/covers/cuda-overlap-bench.png"
+cover: "/images/cuda-overlap-bench/overlap_matrix.png"
 summary: "Clamped steady-state CUDA Compute x PCIe DMA x NVMe io_uring measurements on an RTX 4080 Laptop (GDDR6X, 2 CE, Gen4 x8) and a Tesla V100S 32GB (HBM2, 7 CE, Gen3 x16), auditing five async synchronization traps and layer-wise KV prefetch hideability."
 ---
 

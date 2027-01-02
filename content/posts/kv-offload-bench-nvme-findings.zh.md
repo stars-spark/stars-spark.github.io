@@ -3,7 +3,7 @@ title: "大模型 KV 缓存 NVMe 落盘实测分析"
 date: 2027-01-02T11:25:00+08:00
 draft: false
 tags: ["kv-cache", "nvme", "io-uring", "lmcache", "mooncake", "benchmark"]
-cover: "/images/covers/kv-offload-bench.png"
+cover: "/images/kv-offload-bench/gpu_h2d_and_spectrum.png"
 summary: "使用 kv-offload-bench v0.3.0 在 Samsung SSD 990 PRO 与 RTX 4080 上开展 O_DIRECT 冷读与进显存端到端测试，分析异步队列过载、块粒度坍塌、LMCache FSConnector、mmap 缺页以及锁页传输开销。"
 ---
 

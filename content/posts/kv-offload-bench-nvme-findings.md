@@ -3,7 +3,7 @@ title: "Measuring LLM KV Cache Offloading from NVMe to GPU VRAM"
 date: 2027-01-02T11:25:00+08:00
 draft: false
 tags: ["kv-cache", "nvme", "io-uring", "lmcache", "mooncake", "benchmark"]
-cover: "/images/covers/kv-offload-bench.png"
+cover: "/images/kv-offload-bench/gpu_h2d_and_spectrum.png"
 summary: "O_DIRECT NVMe and RTX 4080 GPU VRAM measurements using kv-offload-bench v0.3.0, examining queue oversubscription, TP/layer-wise small-chunk collapse, upstream LMCache FSConnector, mmap page faults, and pinned CUDA H2D pipelines."
 ---
 

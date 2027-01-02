@@ -59,10 +59,11 @@
             </div>
           {{ end }}
         </div>
-        <div class="featured-thumb">
-          {{- $cover := .Params.cover -}}
-          {{- $darkCover := replaceRE `(\.[a-zA-Z0-9]+)$` "-dark$1" $cover -}}
-          {{- if fileExists (printf "static%s" $darkCover) }}
+        {{- $cover := .Params.cover -}}
+        {{- $darkCover := replaceRE `(\.[a-zA-Z0-9]+)$` "-dark$1" $cover -}}
+        {{- $hasDark := fileExists (printf "static%s" $darkCover) -}}
+        <div class="featured-thumb{{ if $hasDark }} is-chart{{ end }}">
+          {{- if $hasDark }}
             <img class="img-theme-light" src="{{ $cover }}" alt="{{ .Title }}" loading="eager" />
             <img class="img-theme-dark" src="{{ $darkCover }}" alt="{{ .Title }}" loading="eager" />
           {{- else }}

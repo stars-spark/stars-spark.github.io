@@ -1,8 +1,9 @@
 {{- with .Params.cover -}}
   {{- $cover := . -}}
   {{- $darkCover := replaceRE `(\.[a-zA-Z0-9]+)$` "-dark$1" $cover -}}
-  <div class="post-row-thumb">
-    {{- if fileExists (printf "static%s" $darkCover) }}
+  {{- $hasDark := fileExists (printf "static%s" $darkCover) -}}
+  <div class="post-row-thumb{{ if $hasDark }} is-chart{{ end }}">
+    {{- if $hasDark }}
       <img class="img-theme-light" src="{{ $cover }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
       <img class="img-theme-dark" src="{{ $darkCover }}" alt="{{ $.Title }}" loading="lazy" decoding="async" />
     {{- else }}

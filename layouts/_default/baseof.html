@@ -3,8 +3,88 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
-  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ site.Params.tagline }}{{ end }}{{ end }}" />
+  {{- $pageTitle := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) -}}
+  {{- $pageDesc := site.Params.tagline -}}
+  {{- with .Description -}}
+    {{- $pageDesc = . -}}
+  {{- else -}}
+    {{- with .Summary -}}
+      {{- $pageDesc = . | plainify | truncate 160 -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $ogImage := site.Params.avatar | absURL -}}
+  {{- $hasCustomOg := false -}}
+  {{- with .Params.image -}}
+    {{- $ogImage = . | absURL -}}
+    {{- $hasCustomOg = true -}}
+  {{- else -}}
+    {{- with .Params.cover -}}
+      {{- $ogImage = . | absURL -}}
+      {{- $hasCustomOg = true -}}
+    {{- else -}}
+      {{- $imgMatches := findRESubmatch `!\[[^\]]*\]\((/images/[^)\s]+)\)` .RawContent 1 -}}
+      {{- if gt (len $imgMatches) 0 -}}
+        {{- $ogImage = index (index $imgMatches 0) 1 | absURL -}}
+        {{- $hasCustomOg = true -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  <title>{{ $pageTitle }}</title>
+  <meta name="description" content="{{ $pageDesc }}" />
+  <link rel="canonical" href="{{ .Permalink }}" />
+  {{- with site.Params.googleSiteVerification }}
+  <meta name="google-site-verification" content="{{ . }}" />
+  {{- end }}
+
+  <meta property="og:site_name" content="{{ site.Title }}" />
+  <meta property="og:type" content="{{ if and .IsPage (eq .Section "posts") }}article{{ else }}website{{ end }}" />
+  <meta property="og:title" content="{{ $pageTitle }}" />
+  <meta property="og:description" content="{{ $pageDesc }}" />
+  <meta property="og:url" content="{{ .Permalink }}" />
+  <meta property="og:locale" content="{{ replace (site.Language.Locale | default "en-US") "-" "_" }}" />
+  <meta property="og:image" content="{{ $ogImage }}" />
+  {{- if and .IsPage (eq .Section "posts") }}
+  <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}" />
+  <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}" />
+  {{- range .Params.tags }}
+  <meta property="article:tag" content="{{ . }}" />
+  {{- end }}
+  {{- end }}
+
+  <meta name="twitter:card" content="{{ if $hasCustomOg }}summary_large_image{{ else }}summary{{ end }}" />
+  <meta name="twitter:site" content="@JackLee450530" />
+  <meta name="twitter:creator" content="@JackLee450530" />
+  <meta name="twitter:title" content="{{ $pageTitle }}" />
+  <meta name="twitter:description" content="{{ $pageDesc }}" />
+  <meta name="twitter:image" content="{{ $ogImage }}" />
+
+  {{- if and .IsPage (eq .Section "posts") }}
+  {{- $ld := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "headline" .Title
+    "description" $pageDesc
+    "image" $ogImage
+    "url" .Permalink
+    "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+    "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+    "inLanguage" (site.Language.Locale | default "en-US")
+    "author" (dict "@type" "Person" "name" (site.Params.author | default "stars-spark") "url" site.BaseURL)
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+  -}}
+  <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+  {{- else if .IsHome }}
+  {{- $ld := dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" site.Title
+    "description" $pageDesc
+    "url" .Permalink
+    "inLanguage" (site.Language.Locale | default "en-US")
+  -}}
+  <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+  {{- end }}
+
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ "index.xml" | absLangURL }}" />
   {{ range .AllTranslations }}

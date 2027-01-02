@@ -2,9 +2,20 @@
   // 1. Theme toggle
   const root = document.documentElement;
   const themeBtn = document.getElementById('theme-toggle');
+  const giscusTheme = (mode) => (mode === 'dark' ? 'noborder_dark' : 'light');
+  const syncGiscusTheme = (mode) => {
+    const iframe = document.querySelector('iframe.giscus-frame');
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: giscusTheme(mode) } } },
+        'https://giscus.app'
+      );
+    }
+  };
   const setTheme = (mode) => {
     root.setAttribute('data-theme', mode);
     try { localStorage.setItem('theme', mode); } catch (_) {}
+    syncGiscusTheme(mode);
   };
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
@@ -203,5 +214,28 @@
 
   if (document.getElementById('site-views') || document.getElementById('post-views')) {
     setTimeout(initCounters, 600);
+  }
+
+  // 8. Giscus comments (loaded dynamically with current light/dark theme)
+  const giscusEl = document.getElementById('giscus-container');
+  if (giscusEl && giscusEl.dataset.repo) {
+    const s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.setAttribute('data-repo', giscusEl.dataset.repo);
+    s.setAttribute('data-repo-id', giscusEl.dataset.repoId);
+    s.setAttribute('data-category', giscusEl.dataset.category);
+    s.setAttribute('data-category-id', giscusEl.dataset.categoryId);
+    s.setAttribute('data-mapping', 'specific');
+    s.setAttribute('data-term', giscusEl.dataset.term || window.location.pathname);
+    s.setAttribute('data-strict', '0');
+    s.setAttribute('data-reactions-enabled', '1');
+    s.setAttribute('data-emit-metadata', '0');
+    s.setAttribute('data-input-position', 'top');
+    s.setAttribute('data-theme', giscusTheme(root.getAttribute('data-theme') || 'light'));
+    s.setAttribute('data-lang', giscusEl.dataset.lang || 'en');
+    s.setAttribute('data-loading', 'lazy');
+    giscusEl.appendChild(s);
   }
 })();

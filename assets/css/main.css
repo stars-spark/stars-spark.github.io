@@ -1146,6 +1146,21 @@ dialog.lightbox-dialog img {
   cursor: zoom-out;
 }
 
+/* Comments (Giscus) */
+.post-comments {
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.comments-heading {
+  margin: 0 0 18px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-strong);
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);

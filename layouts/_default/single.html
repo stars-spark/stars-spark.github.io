@@ -56,6 +56,23 @@
           {{ end }}
         </div>
       </nav>
+
+      {{ if and site.Params.giscus.repo (ne .Params.comments false) }}
+        {{- $giscusLang := cond (eq .Language.Lang "zh") "zh-CN" "en" -}}
+        {{- $term := .RelPermalink -}}
+        {{- with .File }}{{- $term = .TranslationBaseName -}}{{- end -}}
+        <section class="post-comments" aria-label="{{ i18n "comments_heading" }}">
+          <h2 class="comments-heading">{{ i18n "comments_heading" }}</h2>
+          <div id="giscus-container"
+               data-repo="{{ site.Params.giscus.repo }}"
+               data-repo-id="{{ site.Params.giscus.repoId }}"
+               data-category="{{ site.Params.giscus.category }}"
+               data-category-id="{{ site.Params.giscus.categoryId }}"
+               data-term="{{ $term }}"
+               data-lang="{{ $giscusLang }}">
+          </div>
+        </section>
+      {{ end }}
     {{ end }}
   </article>
 

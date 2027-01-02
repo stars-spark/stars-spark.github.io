@@ -46,6 +46,12 @@ buildExpired = false
   avatar = "/img/avatar.jpg"
   goatcounter = "stars-spark"
 
+[params.giscus]
+  repo = "stars-spark/stars-spark.github.io"
+  repoId = "R_kgDOWpsgiw"
+  category = "General"
+  categoryId = "DIC_kwDOWpsgi84DO-Zd"
+
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
